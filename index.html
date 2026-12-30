@@ -748,14 +748,14 @@ canvas#fx {
 
 <body>
 
-<!-- MUSIC FILE -->
+<!-- BACKGROUND MUSIC -->
 <audio id="bgMusic" preload="auto">
   <source src="./song.mp3" type="audio/mpeg">
   Your browser does not support audio playback.
 </audio>
 
 <button class="music-control" id="musicBtn" type="button">
-  ♫ Play music
+  ♫ Trying to start music...
 </button>
 
 <!-- ROSE -->
@@ -1632,7 +1632,7 @@ function codePanel(t){
 }
 
 /* =================================================
-   12. BACKGROUND MP3
+   12. BACKGROUND MP3 — AUTOPLAY ATTEMPT
 ================================================= */
 
 const music=$("bgMusic");
@@ -1640,94 +1640,193 @@ const musicBtn=$("musicBtn");
 
 const START_TIME=64;
 
-let hasStartedFrom64=false;
 let metadataReady=false;
-let loadingAudio=false;
+let positionedAtStart=false;
+let userRequestedPlayback=false;
+let musicStartPromise=null;
 
-music.addEventListener("loadedmetadata",()=>{
-  metadataReady=true;
-  loadingAudio=false;
+music.volume=0.5;
 
-  musicBtn.textContent="♫ Play music";
+/*
+  This promise waits until the browser knows the
+  audio duration. We need that before seeking to 1:04.
+*/
+let resolveMetadata;
+let rejectMetadata;
 
-  console.log("Song loaded. Duration:",music.duration);
+const metadataPromise=new Promise((resolve,reject)=>{
+  resolveMetadata=resolve;
+  rejectMetadata=reject;
 });
 
-music.addEventListener("error",()=>{
-  loadingAudio=false;
-  musicBtn.disabled=false;
-  musicBtn.textContent="♫ Audio unavailable";
-
-  console.error(
-    "Could not load song.mp3. Check the filename and file location."
-  );
-});
-
+/*
+  Update the button whenever the audio begins playing.
+*/
 music.addEventListener("play",()=>{
   musicBtn.textContent="♫ Music playing · pause";
   musicBtn.classList.add("playing");
+  musicBtn.disabled=false;
 });
 
+/*
+  Update the button when music is paused.
+*/
 music.addEventListener("pause",()=>{
   musicBtn.classList.remove("playing");
 
   if(!music.ended){
-    musicBtn.textContent=hasStartedFrom64
-      ?"♫ Resume music"
-      :"♫ Play music";
+    musicBtn.textContent="♫ Resume music";
+  }
+
+  musicBtn.disabled=false;
+});
+
+/*
+  When the audio reaches its end, allow replaying
+  from the same 1:04 starting point.
+*/
+music.addEventListener("ended",()=>{
+  positionedAtStart=false;
+  musicBtn.textContent="♫ Replay from 1:04";
+  musicBtn.classList.remove("playing");
+  musicBtn.disabled=false;
+});
+
+/*
+  This function starts the song from 1 minute 4 seconds.
+  It is shared by autoplay and the manual fallback button.
+*/
+function startMusic(){
+  if(musicStartPromise){
+    return musicStartPromise;
+  }
+
+  musicStartPromise=(async()=>{
+    await metadataPromise;
+
+    if(
+      !Number.isFinite(music.duration)||
+      music.duration<=START_TIME
+    ){
+      throw new Error(
+        "The song must be longer than 1 minute and 4 seconds."
+      );
+    }
+
+    /*
+      Only seek to 1:04 the first time.
+      Resuming after a pause continues from the paused point.
+    */
+    if(!positionedAtStart){
+      music.currentTime=START_TIME;
+      positionedAtStart=true;
+    }
+
+    await music.play();
+  })();
+
+  musicStartPromise=musicStartPromise.catch(error=>{
+    musicStartPromise=null;
+    throw error;
+  });
+
+  return musicStartPromise;
+}
+
+/*
+  The browser loads the MP3 metadata.
+  As soon as it is available, we attempt autoplay.
+*/
+music.addEventListener("loadedmetadata",()=>{
+  metadataReady=true;
+  resolveMetadata();
+
+  console.log(
+    "Song metadata loaded. Duration:",
+    music.duration
+  );
+
+  /*
+    If the visitor has not already pressed the button,
+    try starting the music automatically.
+  */
+  if(!userRequestedPlayback){
+    musicBtn.textContent="♫ Trying autoplay...";
+
+    startMusic()
+      .then(()=>{
+        console.log("Autoplay started successfully.");
+      })
+      .catch(error=>{
+        console.log(
+          "Autoplay was blocked or unavailable:",
+          error
+        );
+
+        musicBtn.disabled=false;
+        musicBtn.textContent="♫ Tap to play music";
+        musicBtn.classList.remove("playing");
+      });
   }
 });
 
-music.addEventListener("ended",()=>{
-  hasStartedFrom64=false;
-  musicBtn.textContent="♫ Replay from 1:04";
+/*
+  If the MP3 cannot load, show an understandable message.
+*/
+music.addEventListener("error",()=>{
+  const error=new Error(
+    "Could not load song.mp3. Check the filename and location."
+  );
+
+  rejectMetadata(error);
+
+  musicBtn.disabled=false;
+  musicBtn.textContent="♫ Audio unavailable";
   musicBtn.classList.remove("playing");
+
+  console.error(error);
 });
 
+/*
+  The button is the fallback if autoplay is blocked.
+  It also pauses and resumes music when clicked.
+*/
 musicBtn.addEventListener("click",async()=>{
+  userRequestedPlayback=true;
+
   if(!music.paused){
     music.pause();
     return;
   }
 
+  musicBtn.disabled=true;
+  musicBtn.textContent="♫ Starting music...";
+
   try{
-    musicBtn.disabled=true;
-
-    if(!metadataReady){
-      loadingAudio=true;
-      musicBtn.textContent="♫ Loading audio...";
-
-      music.load();
-
-      musicBtn.disabled=false;
-      musicBtn.textContent="♫ Tap again when loaded";
-
-      return;
-    }
-
-    if(music.duration<=START_TIME){
-      throw new Error(
-        "The audio file must be longer than 1 minute and 4 seconds."
-      );
-    }
-
-    if(!hasStartedFrom64){
-      music.currentTime=START_TIME;
-      hasStartedFrom64=true;
-    }
-
-    await music.play();
+    await startMusic();
 
     musicBtn.disabled=false;
-
   }catch(error){
     console.error("Music playback error:",error);
 
     musicBtn.disabled=false;
-    musicBtn.textContent="♫ Tap to retry";
-    hasStartedFrom64=false;
+    musicBtn.classList.remove("playing");
+
+    if(
+      error.message.includes("longer than 1 minute")
+    ){
+      musicBtn.textContent="♫ Song is too short";
+    }else{
+      musicBtn.textContent="♫ Tap to retry";
+    }
   }
 });
+
+/*
+  Start requesting the MP3 immediately when the page loads.
+  The autoplay attempt happens after loadedmetadata.
+*/
+music.load();
 
 /* =================================================
    13. LOVE MESSAGE SEQUENCE
