@@ -1,2252 +1,2094 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#100913">
-  <title>For Brician ♥</title>
-
-  <style>
-    :root {
-      --text: #f7e8ef;
-      --muted: rgba(247,232,239,.62);
-      --accent: #f26b92;
-      --leaf: #6fd3a0;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    html, body {
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      background:
-        radial-gradient(
-          ellipse at 35% 43%,
-          rgba(111,42,82,.24),
-          transparent 52%
-        ),
-        radial-gradient(
-          ellipse at 78% 55%,
-          rgba(91,42,83,.16),
-          transparent 48%
-        ),
-        linear-gradient(
-          135deg,
-          #130c16 0%,
-          #100913 48%,
-          #0d0811 100%
-        );
-      color: var(--text);
-      font-family: Georgia, "Times New Roman", serif;
-    }
-
-    /* One continuous background across the whole page */
-    .rose-stage {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      background: transparent;
-      isolation: isolate;
-    }
-
-    canvas#glc,
-    canvas#fx {
-      position: absolute;
-      inset: 0 auto auto 0;
-      width: 68%;
-      height: 100%;
-      display: block;
-      background: transparent;
-    }
-
-    canvas#fx {
-      cursor: pointer;
-    }
-
-    /* Floating love notes */
-    .floating-love {
-      position: absolute;
-      inset: 0 auto 0 0;
-      width: 68%;
-      height: 100%;
-      overflow: hidden;
-      z-index: 3;
-      pointer-events: none;
-    }
-
-    .floating-love span {
-      position: absolute;
-      max-width: 38%;
-      color: rgba(255,220,238,.55);
-      font: italic clamp(11px,1.35vw,17px)/1.25 Georgia,serif;
-      text-shadow: 0 0 14px rgba(255,105,180,.4);
-      white-space: nowrap;
-      opacity: 0;
-      animation: floatLove 8s ease-in-out infinite;
-    }
-
-    .floating-love span:nth-child(1) {
-      left: 5%;
-      top: 16%;
-      animation-delay: .2s;
-    }
-
-    .floating-love span:nth-child(2) {
-      right: 5%;
-      top: 23%;
-      animation-delay: 1.8s;
-    }
-
-    .floating-love span:nth-child(3) {
-      left: 4%;
-      bottom: 25%;
-      animation-delay: 3s;
-    }
-
-    .floating-love span:nth-child(4) {
-      right: 5%;
-      bottom: 31%;
-      animation-delay: 4.2s;
-    }
-
-    .floating-love span:nth-child(5) {
-      left: 12%;
-      top: 47%;
-      animation-delay: 2.5s;
-    }
-
-    .floating-love span:nth-child(6) {
-      right: 11%;
-      top: 58%;
-      animation-delay: 5s;
-    }
-
-    @keyframes floatLove {
-      0%,100% {
-        opacity: 0;
-        transform: translateY(12px) scale(.96);
-      }
-      18%,72% {
-        opacity: .82;
-      }
-      45% {
-        opacity: .48;
-        transform: translateY(-9px) scale(1.02);
-      }
-    }
-
-    /* Main message: no background panel or divider */
-    .love-message {
-      position: fixed;
-      top: 0;
-      right: 2.5%;
-      width: 38%;
-      height: 100%;
-      z-index: 9;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      padding: clamp(22px,3vw,58px);
-      text-align: center;
-      background: transparent;
-      border: none;
-      box-shadow: none;
-      opacity: 0;
-      visibility: hidden;
-      transform: translateX(18px);
-      transition:
-        opacity .75s ease,
-        transform .75s cubic-bezier(.2,.8,.2,1),
-        visibility .75s;
-    }
-
-    .love-message.show {
-      opacity: 1;
-      visibility: visible;
-      transform: translateX(0);
-    }
-
-    .love-message::before,
-    .love-message::after {
-      content: "✦";
-      position: absolute;
-      color: rgba(255,194,224,.8);
-      text-shadow: 0 0 18px rgba(255,111,184,.75);
-      animation: twinkle 2.8s ease-in-out infinite alternate;
-    }
-
-    .love-message::before {
-      top: 22%;
-      left: 17%;
-      font-size: 18px;
-    }
-
-    .love-message::after {
-      right: 16%;
-      bottom: 23%;
-      font-size: 14px;
-      animation-delay: .8s;
-    }
-
-    .love-kicker {
-      margin-bottom: 20px;
-      color: rgba(255,219,235,.72);
-      font: 600 10px/1.5 ui-monospace,monospace;
-      letter-spacing: .25em;
-      text-transform: uppercase;
-    }
-
-    .love-type-line {
-      min-height: 2.2em;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-wrap: wrap;
-      font-size: clamp(36px,4.4vw,65px);
-      line-height: 1.12;
-      font-weight: 700;
-      letter-spacing: -.055em;
-      text-wrap: balance;
-      text-shadow:
-        0 0 12px rgba(255,151,206,.55),
-        0 0 36px rgba(199,91,188,.3);
-    }
-
-    #loveText {
-      background: linear-gradient(
-        105deg,
-        #fff5d9,
-        #ff9ac9 38%,
-        #d0b4ff 70%,
-        #a9f2ff
-      );
-      background-size: 200% auto;
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-      animation: loveGradient 5s linear infinite;
-    }
-
-    .love-caret {
-      display: inline-block;
-      width: 3px;
-      height: .9em;
-      margin-left: 5px;
-      border-radius: 5px;
-      background: #ffd7eb;
-      box-shadow: 0 0 12px #ff8dc4;
-      animation: caretBlink .8s steps(2,start) infinite;
-    }
-
-    .love-note {
-      margin-top: 23px;
-      color: rgba(255,226,240,.7);
-      font: italic 15px/1.6 Georgia,serif;
-    }
-
-    @keyframes caretBlink {
-      to { opacity: 0; }
-    }
-
-    @keyframes loveGradient {
-      to { background-position: 200% center; }
-    }
-
-    @keyframes twinkle {
-      from {
-        opacity: .35;
-        transform: scale(.8) rotate(0);
-      }
-      to {
-        opacity: 1;
-        transform: scale(1.2) rotate(25deg);
-      }
-    }
-
-    /* Music button */
-    .music-control {
-      position: fixed;
-      top: 18px;
-      right: 20px;
-      z-index: 50;
-      padding: 11px 17px;
-      border: 1px solid rgba(255,210,235,.48);
-      border-radius: 999px;
-      color: #fff1f8;
-      background: rgba(25,12,27,.58);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      font: 600 11px ui-monospace,monospace;
-      letter-spacing: .04em;
-      cursor: pointer;
-      box-shadow: 0 0 24px rgba(255,105,180,.18);
-      transition: .25s ease;
-    }
-
-    .music-control:hover,
-    .music-control.playing {
-      border-color: rgba(255,155,207,.86);
-      background: rgba(45,18,43,.72);
-      box-shadow: 0 0 28px rgba(255,105,180,.34);
-    }
-
-    /* Small progress display */
-    .hud {
-      position: fixed;
-      left: 18px;
-      right: calc(32% + 16px);
-      bottom: 18px;
-      display: flex;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: 16px;
-      pointer-events: none;
-      z-index: 10;
-    }
-
-    .stats {
-      background: rgba(16,8,22,.72);
-      border: 1px solid rgba(255,210,228,.14);
-      backdrop-filter: blur(10px);
-      border-radius: 12px;
-      padding: 12px 16px;
-      min-width: 240px;
-    }
-
-    .stats-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: 14px;
-      font-size: 13px;
-      color: var(--muted);
-    }
-
-    .stats-row strong {
-      font-size: 20px;
-      color: var(--text);
-    }
-
-    .progress-track {
-      margin-top: 8px;
-      height: 3px;
-      width: 100%;
-      background: rgba(255,255,255,.1);
-      border-radius: 999px;
-      overflow: hidden;
-    }
-
-    #line {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg,var(--accent),#ffc2d4);
-      transition: width 60ms linear;
-    }
-
-    #time {
-      margin-top: 8px;
-      display: flex;
-      gap: 10px;
-      font-size: 11px;
-      color: var(--muted);
-      font-family: ui-monospace,monospace;
-    }
-
-    #time span.on {
-      color: #ff9cb8;
-    }
-
-    .code-box {
-      background: rgba(16,8,22,.72);
-      border: 1px solid rgba(255,210,228,.14);
-      backdrop-filter: blur(10px);
-      border-radius: 12px;
-      padding: 10px 14px;
-      max-width: 340px;
-      font: 11px/1.45 ui-monospace,monospace;
-      color: rgba(247,232,239,.78);
-    }
-
-    .code-box em {
-      font-style: normal;
-      color: var(--muted);
-      margin-right: 8px;
-    }
-
-    .code-box u {
-      text-decoration: none;
-      color: var(--leaf);
-    }
-
-    /* Finale */
-    .finale {
-      position: fixed;
-      inset: 0;
-      z-index: 20;
-      display: grid;
-      place-items: center;
-      overflow: hidden;
-      pointer-events: none;
-      opacity: 0;
-      visibility: hidden;
-      background:
-        radial-gradient(
-          ellipse at 50% 48%,
-          rgba(102,25,104,.30),
-          transparent 48%
-        ),
-        radial-gradient(
-          ellipse at 50% 50%,
-          rgba(8,3,18,.10),
-          rgba(4,2,12,.58)
-        );
-      transition: opacity .7s ease, visibility .7s ease;
-    }
-
-    .finale.show {
-      opacity: 1;
-      visibility: visible;
-    }
-
-    .finale-content {
-      position: relative;
-      z-index: 2;
-      width: min(94vw,1100px);
-      text-align: center;
-      transform: translateY(28px) scale(.78);
-      opacity: 0;
-      transition:
-        transform 1.05s cubic-bezier(.16,1,.3,1),
-        opacity .8s ease;
-    }
-
-    .finale.show .finale-content {
-      transform: translateY(0) scale(1);
-      opacity: 1;
-    }
-
-    .finale-kicker {
-      margin-bottom: 18px;
-      color: rgba(255,235,250,.88);
-      font: 600 clamp(10px,1.2vw,14px) ui-monospace,monospace;
-      letter-spacing: .38em;
-      text-transform: uppercase;
-      animation: kickerPulse 2.8s ease-in-out infinite;
-    }
-
-    .finale-title {
-      display: inline-block;
-      font-family: Georgia,serif;
-      font-size: clamp(46px,10vw,132px);
-      line-height: .98;
-      font-weight: 700;
-      letter-spacing: -.065em;
-      background: linear-gradient(
-        105deg,
-        #fff5c7,
-        #ff8bc5 18%,
-        #b69bff 39%,
-        #75e9ff 58%,
-        #9dffbd 77%,
-        #ffe38a
-      );
-      background-size: 260% 260%;
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-      filter:
-        drop-shadow(0 0 13px rgba(255,120,205,.55))
-        drop-shadow(0 0 42px rgba(126,115,255,.32));
-      animation:
-        rainbowFlow 5s ease-in-out infinite,
-        titleFloat 3.2s ease-in-out infinite;
-    }
-
-    .finale-subtitle {
-      margin-top: 22px;
-      color: rgba(255,240,249,.9);
-      font: italic clamp(15px,2vw,23px) Georgia,serif;
-      text-shadow: 0 0 18px rgba(255,160,220,.65);
-    }
-
-    .finale-orbit {
-      position: absolute;
-      left: 50%;
-      top: 50%;
-      width: min(78vw,760px);
-      aspect-ratio: 1;
-      border: 1px solid rgba(255,190,235,.16);
-      border-radius: 50%;
-      transform: translate(-50%,-50%);
-      box-shadow:
-        0 0 70px rgba(185,90,255,.12),
-        inset 0 0 70px rgba(255,90,180,.08);
-      animation: orbitSpin 18s linear infinite;
-    }
-
-    .finale-orbit::before,
-    .finale-orbit::after {
-      content: "✦";
-      position: absolute;
-      color: #ffe2a8;
-      font-size: 25px;
-      text-shadow: 0 0 18px #ff7ac8,0 0 35px #a58cff;
-    }
-
-    .finale-orbit::before {
-      top: 8%;
-      left: 18%;
-    }
-
-    .finale-orbit::after {
-      right: 12%;
-      bottom: 18%;
-      color: #9ff7ff;
-    }
-
-    .finale-heart {
-      position: absolute;
-      left: 50%;
-      top: 50%;
-      color: rgba(255,150,210,.18);
-      font-size: clamp(220px,42vw,560px);
-      line-height: 1;
-      transform: translate(-50%,-48%);
-      animation: heartBeat 1.7s ease-in-out infinite;
-    }
-
-    .finale-spark {
-      position: absolute;
-      left: var(--x);
-      top: var(--y);
-      width: var(--s);
-      height: var(--s);
-      border-radius: 50%;
-      background: var(--c);
-      box-shadow: 0 0 10px 3px var(--c),0 0 28px var(--c);
-      opacity: 0;
-      animation: sparkRise var(--d) ease-in-out var(--delay) infinite;
-    }
-
-    @keyframes rainbowFlow {
-      0%,100% { background-position: 0% 50%; }
-      50% { background-position: 100% 50%; }
-    }
-
-    @keyframes titleFloat {
-      0%,100% { transform: translateY(0) scale(1); }
-      50% { transform: translateY(-9px) scale(1.012); }
-    }
-
-    @keyframes heartBeat {
-      0%,100% {
-        transform: translate(-50%,-48%) scale(.94);
-        opacity: .55;
-      }
-      50% {
-        transform: translate(-50%,-48%) scale(1.05);
-        opacity: .9;
-      }
-    }
-
-    @keyframes orbitSpin {
-      to { rotate: 360deg; }
-    }
-
-    @keyframes kickerPulse {
-      0%,100% { opacity: .65; }
-      50% { opacity: 1; }
-    }
-
-    @keyframes sparkRise {
-      0% {
-        opacity: 0;
-        transform: translate3d(0,35px,0) scale(.2);
-      }
-      18% { opacity: 1; }
-      75% { opacity: .9; }
-      100% {
-        opacity: 0;
-        transform: translate3d(var(--dx),-100px,0) scale(1.4);
-      }
-    }
-
-    /* Mobile */
-    @media (max-width:760px) {
-      .music-control {
-        top: 10px;
-        right: 12px;
-        padding: 9px 13px;
-        font-size: 10px;
-      }
-
-      .rose-stage {
-        inset: 0;
-        width: 100%;
-        height: 100%;
-      }
-
-      canvas#glc,
-      canvas#fx {
-        top: 24vh;
-        left: 0;
-        width: 100%;
-        height: 76vh;
-      }
-
-      .floating-love {
-        top: 24vh;
-        left: 0;
-        width: 100%;
-        height: 76vh;
-      }
-
-      .floating-love span {
-        max-width: 82%;
-        font-size: clamp(10px,2.8vw,14px);
-        color: rgba(255,225,240,.48);
-      }
-
-      .love-message {
-        top: max(18px,env(safe-area-inset-top));
-        left: 0;
-        right: 0;
-        width: 100%;
-        height: 23vh;
-        min-height: 116px;
-        padding: 12px 18px 8px;
-        background: transparent;
-        transform: translateY(10px);
-      }
-
-      .love-message.show {
-        transform: translateY(0);
-      }
-
-      .love-kicker {
-        margin-bottom: 8px;
-        font-size: 9px;
-        letter-spacing: .2em;
-      }
-
-      .love-type-line {
-        min-height: 1.25em;
-        max-width: 96vw;
-        font-size: clamp(27px,7.4vw,42px);
-        letter-spacing: -.045em;
-        overflow-wrap: anywhere;
-      }
-
-      .love-note {
-        margin-top: 7px;
-        font-size: 12px;
-      }
-
-      .love-message::before {
-        top: 10%;
-        left: 8%;
-        font-size: 12px;
-      }
-
-      .love-message::after {
-        right: 8%;
-        bottom: 12%;
-        font-size: 11px;
-      }
-
-      .hud {
-        left: 10px;
-        right: 10px;
-        bottom: max(10px,env(safe-area-inset-bottom));
-      }
-
-      .stats {
-        min-width: 0;
-        width: 100%;
-        padding: 9px 12px;
-      }
-
-      .stats-row {
-        font-size: 11px;
-        gap: 8px;
-      }
-
-      .stats-row strong {
-        font-size: 17px;
-      }
-
-      #time {
-        gap: 7px;
-        font-size: 9px;
-        flex-wrap: wrap;
-      }
-
-      .code-box {
-        display: none;
-      }
-    }
-
-    @media (max-width:380px) {
-      .love-type-line {
-        font-size: clamp(24px,7vw,32px);
-      }
-
-      .love-kicker {
-        letter-spacing: .14em;
-      }
-
-      #time {
-        gap: 5px;
-        font-size: 8px;
-      }
-    }
-
-    @media (max-height:620px) and (max-width:760px) {
-      .love-message {
-        height: 25vh;
-        min-height: 100px;
-      }
-
-      canvas#glc,
-      canvas#fx {
-        top: 25vh;
-        height: 75vh;
-      }
-
-      .floating-love {
-        top: 25vh;
-        height: 75vh;
-      }
-
-      .love-type-line {
-        font-size: clamp(23px,6.2vw,34px);
-      }
-
-      .love-kicker {
-        margin-bottom: 3px;
-      }
-
-      .love-note {
-        display: none;
-      }
-    }
-
-    @media (max-width:600px) {
-      .finale-kicker {
-        letter-spacing: .2em;
-      }
-
-      .finale-subtitle {
-        padding: 0 18px;
-      }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#100913">
+<title>For Brician ♥</title>
+
+<style>
+:root {
+  --text: #f7e8ef;
+  --muted: rgba(247,232,239,.62);
+  --accent: #f26b92;
+  --leaf: #6fd3a0;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 35% 43%, rgba(111,42,82,.24), transparent 52%),
+    radial-gradient(ellipse at 78% 55%, rgba(91,42,83,.16), transparent 48%),
+    linear-gradient(135deg, #130c16 0%, #100913 48%, #0d0811 100%);
+  color: var(--text);
+  font-family: Georgia, "Times New Roman", serif;
+}
+
+/* SHARED BACKGROUND */
+.rose-stage {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: transparent;
+  isolation: isolate;
+}
+
+canvas#glc,
+canvas#fx {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 68%;
+  height: 100%;
+  display: block;
+  background: transparent;
+}
+
+canvas#fx {
+  cursor: pointer;
+}
+
+/* FLOATING TEXT */
+.floating-love {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 68%;
+  height: 100%;
+  overflow: hidden;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.floating-love span {
+  position: absolute;
+  max-width: 38%;
+  color: rgba(255,220,238,.48);
+  font: italic clamp(11px,1.35vw,17px)/1.25 Georgia,serif;
+  text-shadow: 0 0 14px rgba(255,105,180,.35);
+  white-space: nowrap;
+  opacity: 0;
+  animation: floatLove 8s ease-in-out infinite;
+}
+
+.floating-love span:nth-child(1) {
+  left: 5%;
+  top: 16%;
+  animation-delay: .2s;
+}
+
+.floating-love span:nth-child(2) {
+  right: 5%;
+  top: 23%;
+  animation-delay: 1.8s;
+}
+
+.floating-love span:nth-child(3) {
+  left: 4%;
+  bottom: 25%;
+  animation-delay: 3s;
+}
+
+.floating-love span:nth-child(4) {
+  right: 5%;
+  bottom: 31%;
+  animation-delay: 4.2s;
+}
+
+.floating-love span:nth-child(5) {
+  left: 12%;
+  top: 47%;
+  animation-delay: 2.5s;
+}
+
+.floating-love span:nth-child(6) {
+  right: 11%;
+  top: 58%;
+  animation-delay: 5s;
+}
+
+@keyframes floatLove {
+  0%,100% {
+    opacity: 0;
+    transform: translateY(12px) scale(.96);
+  }
+
+  18%,72% {
+    opacity: .82;
+  }
+
+  45% {
+    opacity: .48;
+    transform: translateY(-9px) scale(1.02);
+  }
+}
+
+/* MAIN TYPING MESSAGE */
+.love-message {
+  position: fixed;
+  top: 0;
+  right: 2.5%;
+  width: 38%;
+  height: 100%;
+  z-index: 9;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: clamp(22px,3vw,58px);
+  text-align: center;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateX(18px);
+  transition:
+    opacity .75s ease,
+    transform .75s cubic-bezier(.2,.8,.2,1),
+    visibility .75s;
+}
+
+.love-message.show {
+  opacity: 1;
+  visibility: visible;
+  transform: translateX(0);
+}
+
+.love-message::before,
+.love-message::after {
+  content: "✦";
+  position: absolute;
+  color: rgba(255,194,224,.8);
+  text-shadow: 0 0 18px rgba(255,111,184,.75);
+  animation: twinkle 2.8s ease-in-out infinite alternate;
+}
+
+.love-message::before {
+  top: 22%;
+  left: 17%;
+  font-size: 18px;
+}
+
+.love-message::after {
+  right: 16%;
+  bottom: 23%;
+  font-size: 14px;
+  animation-delay: .8s;
+}
+
+.love-kicker {
+  margin-bottom: 20px;
+  color: rgba(255,219,235,.72);
+  font: 600 10px/1.5 ui-monospace,monospace;
+  letter-spacing: .25em;
+  text-transform: uppercase;
+}
+
+.love-type-line {
+  min-height: 2.2em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  max-width: 100%;
+  font-size: clamp(36px,4.4vw,65px);
+  line-height: 1.12;
+  font-weight: 700;
+  letter-spacing: -.055em;
+  text-wrap: balance;
+  text-shadow:
+    0 0 12px rgba(255,151,206,.55),
+    0 0 36px rgba(199,91,188,.3);
+}
+
+#loveText {
+  background: linear-gradient(
+    105deg,
+    #fff5d9,
+    #ff9ac9 38%,
+    #d0b4ff 70%,
+    #a9f2ff
+  );
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: loveGradient 5s linear infinite;
+}
+
+.love-caret {
+  display: inline-block;
+  width: 3px;
+  height: .9em;
+  margin-left: 5px;
+  border-radius: 5px;
+  background: #ffd7eb;
+  box-shadow: 0 0 12px #ff8dc4;
+  animation: caretBlink .8s steps(2,start) infinite;
+}
+
+.love-note {
+  margin-top: 18px;
+  color: rgba(255,226,240,.65);
+  font: italic 15px/1.6 Georgia,serif;
+}
+
+@keyframes caretBlink {
+  to { opacity: 0; }
+}
+
+@keyframes loveGradient {
+  to { background-position: 200% center; }
+}
+
+@keyframes twinkle {
+  from {
+    opacity: .35;
+    transform: scale(.8) rotate(0);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1.2) rotate(25deg);
+  }
+}
+
+/* BACKGROUND MUSIC BUTTON */
+.music-control {
+  position: fixed;
+  top: 18px;
+  right: 20px;
+  z-index: 50;
+  padding: 11px 17px;
+  border: 1px solid rgba(255,210,235,.48);
+  border-radius: 999px;
+  color: #fff1f8;
+  background: rgba(25,12,27,.58);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  font: 600 11px ui-monospace,monospace;
+  letter-spacing: .04em;
+  cursor: pointer;
+  box-shadow: 0 0 24px rgba(255,105,180,.18);
+  transition: .25s ease;
+}
+
+.music-control:hover,
+.music-control.playing {
+  border-color: rgba(255,155,207,.86);
+  background: rgba(45,18,43,.72);
+  box-shadow: 0 0 28px rgba(255,105,180,.34);
+}
+
+.music-control:disabled {
+  opacity: .7;
+  cursor: wait;
+}
+
+/* HIDDEN AUDIO ELEMENT */
+#bgMusic {
+  display: none;
+}
+
+/* PROGRESS PANEL */
+.hud {
+  position: fixed;
+  left: 18px;
+  right: calc(32% + 16px);
+  bottom: 18px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  pointer-events: none;
+  z-index: 10;
+}
+
+.stats {
+  background: rgba(16,8,22,.72);
+  border: 1px solid rgba(255,210,228,.14);
+  backdrop-filter: blur(10px);
+  border-radius: 12px;
+  padding: 12px 16px;
+  min-width: 240px;
+}
+
+.stats-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 14px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.stats-row strong {
+  font-size: 20px;
+  color: var(--text);
+}
+
+.progress-track {
+  margin-top: 8px;
+  height: 3px;
+  width: 100%;
+  background: rgba(255,255,255,.1);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+#line {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg,var(--accent),#ffc2d4);
+  transition: width 60ms linear;
+}
+
+#time {
+  margin-top: 8px;
+  display: flex;
+  gap: 10px;
+  font-size: 11px;
+  color: var(--muted);
+  font-family: ui-monospace,monospace;
+}
+
+#time span.on {
+  color: #ff9cb8;
+}
+
+.code-box {
+  background: rgba(16,8,22,.72);
+  border: 1px solid rgba(255,210,228,.14);
+  backdrop-filter: blur(10px);
+  border-radius: 12px;
+  padding: 10px 14px;
+  max-width: 340px;
+  font: 11px/1.45 ui-monospace,monospace;
+  color: rgba(247,232,239,.78);
+}
+
+.code-box em {
+  font-style: normal;
+  color: var(--muted);
+  margin-right: 8px;
+}
+
+.code-box u {
+  text-decoration: none;
+  color: var(--leaf);
+}
+
+/* FINALE */
+.finale {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  background:
+    radial-gradient(
+      ellipse at 50% 48%,
+      rgba(102,25,104,.30),
+      transparent 48%
+    ),
+    radial-gradient(
+      ellipse at 50% 50%,
+      rgba(8,3,18,.10),
+      rgba(4,2,12,.58)
+    );
+  transition: opacity .7s ease, visibility .7s ease;
+}
+
+.finale.show {
+  opacity: 1;
+  visibility: visible;
+}
+
+.finale-content {
+  position: relative;
+  z-index: 2;
+  width: min(94vw,1100px);
+  text-align: center;
+  transform: translateY(28px) scale(.78);
+  opacity: 0;
+  transition:
+    transform 1.05s cubic-bezier(.16,1,.3,1),
+    opacity .8s ease;
+}
+
+.finale.show .finale-content {
+  transform: translateY(0) scale(1);
+  opacity: 1;
+}
+
+.finale-kicker {
+  margin-bottom: 18px;
+  color: rgba(255,235,250,.88);
+  font: 600 clamp(10px,1.2vw,14px) ui-monospace,monospace;
+  letter-spacing: .38em;
+  text-transform: uppercase;
+  animation: kickerPulse 2.8s ease-in-out infinite;
+}
+
+.finale-title {
+  display: inline-block;
+  font-family: Georgia,serif;
+  font-size: clamp(46px,10vw,132px);
+  line-height: .98;
+  font-weight: 700;
+  letter-spacing: -.065em;
+  background: linear-gradient(
+    105deg,
+    #fff5c7,
+    #ff8bc5 18%,
+    #b69bff 39%,
+    #75e9ff 58%,
+    #9dffbd 77%,
+    #ffe38a
+  );
+  background-size: 260% 260%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter:
+    drop-shadow(0 0 13px rgba(255,120,205,.55))
+    drop-shadow(0 0 42px rgba(126,115,255,.32));
+  animation:
+    rainbowFlow 5s ease-in-out infinite,
+    titleFloat 3.2s ease-in-out infinite;
+}
+
+.finale-subtitle {
+  margin-top: 22px;
+  color: rgba(255,240,249,.9);
+  font: italic clamp(15px,2vw,23px) Georgia,serif;
+  text-shadow: 0 0 18px rgba(255,160,220,.65);
+}
+
+.finale-orbit {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(78vw,760px);
+  aspect-ratio: 1;
+  border: 1px solid rgba(255,190,235,.16);
+  border-radius: 50%;
+  transform: translate(-50%,-50%);
+  box-shadow:
+    0 0 70px rgba(185,90,255,.12),
+    inset 0 0 70px rgba(255,90,180,.08);
+  animation: orbitSpin 18s linear infinite;
+}
+
+.finale-orbit::before,
+.finale-orbit::after {
+  content: "✦";
+  position: absolute;
+  color: #ffe2a8;
+  font-size: 25px;
+  text-shadow: 0 0 18px #ff7ac8,0 0 35px #a58cff;
+}
+
+.finale-orbit::before {
+  top: 8%;
+  left: 18%;
+}
+
+.finale-orbit::after {
+  right: 12%;
+  bottom: 18%;
+  color: #9ff7ff;
+}
+
+.finale-heart {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  color: rgba(255,150,210,.18);
+  font-size: clamp(220px,42vw,560px);
+  line-height: 1;
+  transform: translate(-50%,-48%);
+  animation: heartBeat 1.7s ease-in-out infinite;
+}
+
+.finale-spark {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--s);
+  height: var(--s);
+  border-radius: 50%;
+  background: var(--c);
+  box-shadow: 0 0 10px 3px var(--c),0 0 28px var(--c);
+  opacity: 0;
+  animation: sparkRise var(--d) ease-in-out var(--delay) infinite;
+}
+
+@keyframes rainbowFlow {
+  0%,100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+@keyframes titleFloat {
+  0%,100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-9px) scale(1.012); }
+}
+
+@keyframes heartBeat {
+  0%,100% {
+    transform: translate(-50%,-48%) scale(.94);
+    opacity: .55;
+  }
+  50% {
+    transform: translate(-50%,-48%) scale(1.05);
+    opacity: .9;
+  }
+}
+
+@keyframes orbitSpin {
+  to { rotate: 360deg; }
+}
+
+@keyframes kickerPulse {
+  0%,100% { opacity: .65; }
+  50% { opacity: 1; }
+}
+
+@keyframes sparkRise {
+  0% {
+    opacity: 0;
+    transform: translate3d(0,35px,0) scale(.2);
+  }
+  18% { opacity: 1; }
+  75% { opacity: .9; }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--dx),-100px,0) scale(1.4);
+  }
+}
+
+/* MOBILE */
+@media(max-width:760px) {
+  canvas#glc,
+  canvas#fx {
+    top: 24vh;
+    left: 0;
+    width: 100%;
+    height: 76vh;
+  }
+
+  .floating-love {
+    top: 24vh;
+    left: 0;
+    width: 100%;
+    height: 76vh;
+  }
+
+  .floating-love span {
+    max-width: 82%;
+    font-size: clamp(10px,2.8vw,14px);
+    color: rgba(255,225,240,.48);
+  }
+
+  .love-message {
+    top: max(18px,env(safe-area-inset-top));
+    left: 0;
+    right: 0;
+    width: 100%;
+    height: 23vh;
+    min-height: 116px;
+    padding: 12px 18px 8px;
+    background: transparent;
+    transform: translateY(10px);
+  }
+
+  .love-message.show {
+    transform: translateY(0);
+  }
+
+  .love-kicker {
+    margin-bottom: 8px;
+    font-size: 9px;
+    letter-spacing: .2em;
+  }
+
+  .love-type-line {
+    min-height: 1.25em;
+    max-width: 96vw;
+    font-size: clamp(27px,7.4vw,42px);
+    letter-spacing: -.045em;
+    overflow-wrap: anywhere;
+  }
+
+  .love-note {
+    margin-top: 7px;
+    font-size: 12px;
+  }
+
+  .love-message::before {
+    top: 10%;
+    left: 8%;
+    font-size: 12px;
+  }
+
+  .love-message::after {
+    right: 8%;
+    bottom: 12%;
+    font-size: 11px;
+  }
+
+  .music-control {
+    top: 10px;
+    right: 12px;
+    padding: 9px 13px;
+    font-size: 10px;
+  }
+
+  .hud {
+    left: 10px;
+    right: 10px;
+    bottom: max(10px,env(safe-area-inset-bottom));
+  }
+
+  .stats {
+    min-width: 0;
+    width: 100%;
+    padding: 9px 12px;
+  }
+
+  .stats-row {
+    font-size: 11px;
+    gap: 8px;
+  }
+
+  .stats-row strong {
+    font-size: 17px;
+  }
+
+  #time {
+    gap: 7px;
+    font-size: 9px;
+    flex-wrap: wrap;
+  }
+
+  .code-box {
+    display: none;
+  }
+}
+
+@media(max-width:380px) {
+  .love-type-line {
+    font-size: clamp(24px,7vw,32px);
+  }
+
+  .love-kicker {
+    letter-spacing: .14em;
+  }
+
+  #time {
+    gap: 5px;
+    font-size: 8px;
+  }
+}
+
+@media(max-height:620px) and (max-width:760px) {
+  .love-message {
+    height: 25vh;
+    min-height: 100px;
+  }
+
+  canvas#glc,
+  canvas#fx {
+    top: 25vh;
+    height: 75vh;
+  }
+
+  .floating-love {
+    top: 25vh;
+    height: 75vh;
+  }
+
+  .love-type-line {
+    font-size: clamp(23px,6.2vw,34px);
+  }
+
+  .love-kicker {
+    margin-bottom: 3px;
+  }
+
+  .love-note {
+    display: none;
+  }
+}
+
+@media(max-width:600px) {
+  .finale-kicker {
+    letter-spacing: .2em;
+  }
+
+  .finale-subtitle {
+    padding: 0 18px;
+  }
+}
+</style>
 </head>
 
 <body>
 
-  <button class="music-control" id="musicBtn" type="button">
-    ♫ Play music
-  </button>
+<!-- MUSIC FILE -->
+<audio id="bgMusic" preload="auto">
+  <source src="./song.mp3" type="audio/mpeg">
+  Your browser does not support audio playback.
+</audio>
 
-  <div class="rose-stage">
-    <canvas id="glc"></canvas>
-    <canvas id="fx"></canvas>
+<button class="music-control" id="musicBtn" type="button">
+  ♫ Play music
+</button>
 
-    <div class="floating-love" aria-hidden="true">
-      <span>I love you ♥</span>
-      <span>Thinking of you</span>
-      <span>Sending a little love</span>
-      <span>Always in my thoughts ♡</span>
-      <span>I love you more every day</span>
-      <span>Just a little reminder</span>
+<!-- ROSE -->
+<div class="rose-stage">
+  <canvas id="glc"></canvas>
+  <canvas id="fx"></canvas>
+
+  <div class="floating-love" aria-hidden="true">
+    <span>I love you ♥</span>
+    <span>Thinking of you</span>
+    <span>A little love note</span>
+    <span>Always in my thoughts ♡</span>
+    <span>I love you more every day</span>
+    <span>Just a little reminder</span>
+  </div>
+</div>
+
+<!-- TYPING MESSAGE -->
+<aside class="love-message" id="loveMessage" aria-live="polite">
+  <div class="love-kicker">just a little something for you</div>
+
+  <div class="love-type-line">
+    <span id="loveText"></span>
+    <span class="love-caret" id="loveCaret"></span>
+  </div>
+
+  <div class="love-note">♥</div>
+</aside>
+
+<!-- COLOURFUL FINALE -->
+<div class="finale" id="finale" aria-hidden="true">
+  <div class="finale-heart">♥</div>
+  <div class="finale-orbit"></div>
+
+  <div class="finale-content">
+    <div class="finale-kicker">
+      One feeling · A thousand ways to say it
+    </div>
+
+    <div class="finale-title">
+      I LOVE YOU<br>BRICIAN
+    </div>
+
+    <div class="finale-subtitle">♥</div>
+  </div>
+
+  <i class="finale-spark" style="--x:12%;--y:26%;--s:5px;--c:#ff9bcf;--d:3.4s;--delay:.1s;--dx:30px"></i>
+  <i class="finale-spark" style="--x:82%;--y:20%;--s:4px;--c:#8cecff;--d:3.8s;--delay:.7s;--dx:-24px"></i>
+  <i class="finale-spark" style="--x:19%;--y:72%;--s:6px;--c:#ffe49b;--d:4.2s;--delay:1.1s;--dx:18px"></i>
+  <i class="finale-spark" style="--x:88%;--y:70%;--s:5px;--c:#b9a0ff;--d:3.6s;--delay:.4s;--dx:-20px"></i>
+  <i class="finale-spark" style="--x:50%;--y:12%;--s:4px;--c:#a2ffc9;--d:4.4s;--delay:1.5s;--dx:10px"></i>
+  <i class="finale-spark" style="--x:7%;--y:48%;--s:4px;--c:#ffb3a0;--d:3.9s;--delay:1.8s;--dx:25px"></i>
+  <i class="finale-spark" style="--x:93%;--y:44%;--s:6px;--c:#f5a5ff;--d:4.1s;--delay:2.1s;--dx:-28px"></i>
+</div>
+
+<!-- PROGRESS -->
+<div class="hud">
+  <div class="stats">
+    <div class="stats-row">
+      <span>Phrases in bloom</span>
+      <strong id="n">0</strong>
+    </div>
+
+    <div class="stats-row" style="margin-top:4px">
+      <span>22,186 pieces · Click rose to pause</span>
+      <span id="clock">00:00</span>
+    </div>
+
+    <div class="progress-track">
+      <div id="line"></div>
+    </div>
+
+    <div id="time">
+      <span>00s Bud</span>
+      <span>03.5s Unfold</span>
+      <span>06s Bloom</span>
+      <span>22s Epilogue</span>
     </div>
   </div>
 
-  <aside
-    class="love-message"
-    id="loveMessage"
-    aria-live="polite"
-  >
-    <div class="love-kicker">just a little something for you</div>
-
-    <div class="love-type-line">
-      <span id="loveText"></span>
-      <span class="love-caret" id="loveCaret"></span>
-    </div>
-
-    <div class="love-note">
-      ♥
-    </div>
-  </aside>
-
-  <div class="finale" id="finale" aria-hidden="true">
-    <div class="finale-heart">♥</div>
-    <div class="finale-orbit"></div>
-
-    <div class="finale-content">
-      <div class="finale-kicker">
-        One feeling · A thousand ways to say it
-      </div>
-
-      <div class="finale-title">
-        I LOVE YOU<br>BRICIAN
-      </div>
-
-      <div class="finale-subtitle">
-        ♥
-      </div>
-    </div>
-
-    <i class="finale-spark" style="--x:12%;--y:26%;--s:5px;--c:#ff9bcf;--d:3.4s;--delay:.1s;--dx:30px"></i>
-    <i class="finale-spark" style="--x:82%;--y:20%;--s:4px;--c:#8cecff;--d:3.8s;--delay:.7s;--dx:-24px"></i>
-    <i class="finale-spark" style="--x:19%;--y:72%;--s:6px;--c:#ffe49b;--d:4.2s;--delay:1.1s;--dx:18px"></i>
-    <i class="finale-spark" style="--x:88%;--y:70%;--s:5px;--c:#b9a0ff;--d:3.6s;--delay:.4s;--dx:-20px"></i>
-    <i class="finale-spark" style="--x:50%;--y:12%;--s:4px;--c:#a2ffc9;--d:4.4s;--delay:1.5s;--dx:10px"></i>
-    <i class="finale-spark" style="--x:7%;--y:48%;--s:4px;--c:#ffb3a0;--d:3.9s;--delay:1.8s;--dx:25px"></i>
-    <i class="finale-spark" style="--x:93%;--y:44%;--s:6px;--c:#f5a5ff;--d:4.1s;--delay:2.1s;--dx:-28px"></i>
+  <div class="code-box">
+    <pre id="pre"></pre>
   </div>
+</div>
 
-  <div class="hud">
-    <div class="stats">
-      <div class="stats-row">
-        <span>Phrases in bloom</span>
-        <strong id="n">0</strong>
-      </div>
+<script>
+/* =================================================
+   1. PHRASES
+================================================= */
 
-      <div class="stats-row" style="margin-top:4px">
-        <span>22,186 pieces · Click rose to pause</span>
-        <span id="clock">00:00</span>
-      </div>
+const ENGLISH_LOVE = [
+  "I love you",
+  "I loveee youuu",
+  "I love you so much",
+  "I love you endlessly",
+  "I love you forever",
+  "I love you, Brician",
+  "I adore you",
+  "I am thinking of you",
+  "I hope your day is going okay",
+  "You make me smile",
+  "I am glad you're here",
+  "I just wanted to say I love you",
+  "I love youuu"
+];
 
-      <div class="progress-track">
-        <div id="line"></div>
-      </div>
+const TRANSLATIONS = [
+  "Te amo",
+  "Je t'aime",
+  "Ich liebe dich",
+  "Ti amo",
+  "Eu te amo",
+  "사랑해",
+  "愛してる",
+  "我爱你",
+  "Seni seviyorum",
+  "أحبك",
+  "Nakupenda",
+  "Mahal kita"
+];
 
-      <div id="time">
-        <span>00s Bud</span>
-        <span>03.5s Unfold</span>
-        <span>06s Bloom</span>
-        <span>22s Epilogue</span>
-      </div>
-    </div>
+const P = Array.from(
+  {length:105},
+  (_,i)=>ENGLISH_LOVE[i%ENGLISH_LOVE.length]
+).concat(TRANSLATIONS);
 
-    <div class="code-box">
-      <pre id="pre"></pre>
-    </div>
-  </div>
+const TOTAL = 22186;
+const TOTAL4 = TOTAL*4;
+const DURATION = 32;
+const $ = id => document.getElementById(id);
 
-  <script>
-    // --------------------------------------------------
-    // LOVE PHRASES
-    // --------------------------------------------------
+const glc = $("glc");
+const fx = $("fx");
+const g2 = fx.getContext("2d");
 
-    const ENGLISH_LOVE = [
-      "I love you",
-      "I loveee youuu",
-      "I love you so much",
-      "I love you endlessly",
-      "I love you forever",
-      "I love you more every day",
-      "I love you with all my heart",
-      "I love you beyond words",
-      "I love you, Brician",
-      "I adore you",
-      "You mean so much to me",
-      "My heart chooses you",
-      "I will always choose you",
-      "I am glad you're here",
-      "I love every little thing about you",
-      "I am grateful for you",
-      "I love you more than yesterday",
-      "I love you more than words can say",
-  
-      "I am thinking of you",
-      "You make me smile",
-      "I will keep choosing you",
-      "I cherish our little moments",
-      "I love you in every universe",
-      "I care about you",
-      "Sending you a little love",
-      "I hope you know that I love you",
-      "I love you a little more each day",
-      "Always and forever, you",
-      "I love you on every kind of day",
-      "I just wanted to say I love you",
-      "I love youuu"
-    ];
+const gl = glc.getContext("webgl2", {
+  antialias:true,
+  alpha:true
+});
 
-    const TRANSLATIONS = [
-      "Te amo",
-      "Je t'aime",
-      "Ich liebe dich",
-      "Ti amo",
-      "Eu te amo",
-      "사랑해",
-      "愛してる",
-      "我爱你",
-      "Seni seviyorum",
-      "أحبك",
-      "Nakupenda",
-      "Mahal kita"
-    ];
+if (!gl) {
+  document.body.innerHTML =
+    "<p style='padding:24px;color:white'>WebGL 2 is required to view this rose.</p>";
 
-    const P = Array.from(
-      { length: 105 },
-      (_, i) => ENGLISH_LOVE[i % ENGLISH_LOVE.length]
-    ).concat(TRANSLATIONS);
+  throw new Error("WebGL 2 unavailable");
+}
 
-    const TOTAL = 22186;
-    const TOTAL4 = TOTAL * 4;
-    const DURATION = 28;
-    const $ = id => document.getElementById(id);
+/* =================================================
+   2. TEXTURE ATLAS
+================================================= */
 
-    const glc = $("glc");
-    const fx = $("fx");
-    const g2 = fx.getContext("2d");
+const atlas = document.createElement("canvas");
+atlas.width = 2048;
+atlas.height = 1920;
 
-    const gl = glc.getContext("webgl2", {
-      antialias: true,
-      alpha: true
-    });
+const a2 = atlas.getContext("2d");
+a2.fillStyle = "#ffffff";
+a2.textBaseline = "middle";
+a2.font = "600 40px Georgia, serif";
 
-    if (!gl) {
-      document.body.innerHTML =
-        "<p style='padding:24px;color:white'>WebGL 2 is required to view this rose.</p>";
-      throw new Error("WebGL 2 unavailable");
+const widths = P.map((s,i)=>{
+  const x=(i%4)*512;
+  const y=Math.floor(i/4)*64;
+
+  a2.fillText(s,x+6,y+32,496);
+
+  return Math.min(a2.measureText(s).width+12,508);
+});
+
+/* =================================================
+   3. BOTANICAL INSTANCES
+================================================= */
+
+let seed=2026;
+
+const rnd=()=>{
+  seed=(seed*16807)%2147483647;
+  return (seed-1)/2147483646;
+};
+
+const A=new Float32Array(TOTAL4);
+const B=new Float32Array(TOTAL4);
+const PETALS=24;
+
+for(let k=0;k<TOTAL;k++){
+  const q=rnd();
+
+  let type=0;
+  let id=0;
+  let u=rnd();
+  let v=rnd()*2-1;
+
+  if(q<.90){
+    type=0;
+    id=Math.floor(Math.pow(rnd(),.72)*PETALS);
+    u=Math.pow(u,.62);
+
+    const e=rnd();
+
+    if(e<.14){
+      u=1-rnd()*.015;
+    }else if(e<.18){
+      v=(rnd()<.5?-1:1)*(1-rnd()*.02);
+    }
+  }else if(q<.935){
+    type=1;
+  }else if(q<.975){
+    type=2;
+    id=Math.floor(rnd()*3);
+
+    if(rnd()<.3){
+      v=v<0?-1:1;
+    }
+  }else{
+    type=3;
+    id=Math.floor(rnd()*5);
+  }
+
+  const p=k%P.length;
+  const k4=k*4;
+
+  A.set([type,id,u,v],k4);
+
+  B.set([
+    ((p%4)*512)/2048,
+    (Math.floor(p/4)*64)/1920,
+    widths[p]/2048,
+    rnd()
+  ],k4);
+}
+
+/* =================================================
+   4. VERTEX SHADER
+================================================= */
+
+const VS=`#version 300 es
+in vec4 a;
+in vec4 b;
+
+uniform mat4 VP;
+uniform float open,glitch,time;
+uniform mediump float soft;
+
+out vec2 uv;
+out vec4 col;
+
+float hash(float n){
+  return fract(sin(n)*43758.5453123);
+}
+
+vec3 surf(float type,float id,float u,float v){
+  if(type<.5){
+    float l=id/23.0;
+    float ang=id*2.3999632;
+
+    float uu=u*(1.0-.24*v*v*v*v-.05*v*v);
+    float len=mix(.92,1.68,pow(l,.75));
+    float r=.015+.09*l;
+    float y=.34*(1.0-l)*(1.0-l)*open-.04*l;
+    float stepLen=(uu*len)/8.0;
+
+    for(int i=0;i<8;i++){
+      float s=(float(i)+.5)/8.0*uu;
+
+      float bloomTh=
+        mix(.75,1.62,l)
+        -mix(1.05,1.35,l)*smoothstep(0.0,.78,s)
+        +mix(.10,2.05,l*l)*smoothstep(.66,1.0,s);
+
+      float budTh=mix(.55,1.05,l)-mix(.90,1.55,l)*s;
+      float th=mix(budTh,bloomTh,open);
+
+      r+=sin(th)*stepLen;
+      y+=cos(th)*stepLen;
     }
 
-    // --------------------------------------------------
-    // TEXTURE ATLAS
-    // --------------------------------------------------
+    float wide=pow(
+      sin(3.14159265*min(uu*.55+.07,1.0)),
+      .55
+    );
 
-    const atlas = document.createElement("canvas");
-    atlas.width = 2048;
-    atlas.height = 1920;
+    float halfSpan=mix(2.1,1.02,l)*wide;
+    float t=ang+v*halfSpan*mix(1.1,1.0,open);
+    float wave=uu*uu*uu*(.15+.85*open);
 
-    const a2 = atlas.getContext("2d");
+    r+=wave*(
+      .045*sin(v*6.0+id*3.0)
+      +.02*sin(v*13.0+id)
+    )+.07*v*v*uu*open;
 
-    a2.fillStyle = "#ffffff";
-    a2.textBaseline = "middle";
-    a2.font = "600 40px Georgia, serif";
+    y+=wave*(
+      .05*sin(v*4.0+id*1.7)
+      +.018*sin(v*11.0)
+    )-.05*v*v*wave;
 
-    const widths = P.map((s, i) => {
-      const x = (i % 4) * 512;
-      const y = Math.floor(i / 4) * 64;
+    r=max(r,.01)*(1.0+.02*fract(id*.37));
 
-      a2.fillText(s, x + 6, y + 32, 496);
+    float egg=mix(.84,1.0,open);
 
-      return Math.min(a2.measureText(s).width + 12, 508);
-    });
+    return vec3(
+      r*egg*cos(t),
+      y*mix(1.20,1.0,open),
+      r*egg*sin(t)
+    );
+  }
 
-    // --------------------------------------------------
-    // 22,186 BOTANICAL INSTANCES
-    // --------------------------------------------------
+  if(type<1.5){
+    float t=v*3.14159265;
+    float sway=.045*sin(u*2.4+.4);
 
-    let seed = 2026;
+    return vec3(
+      .032*cos(t)+sway,
+      -2.35*(1.0-u),
+      .032*sin(t)+.02*cos(u*2.0)
+    );
+  }
 
-    const rnd = () => {
-      seed = (seed * 16807) % 2147483647;
-      return (seed - 1) / 2147483646;
+  if(type<2.5){
+    float ang=id*2.3+.4;
+    float w=.22*sin(3.14159265*u)*(1.0-.42*u);
+    float x=u*.64;
+    float z=v*w;
+    float base=-1.72+id*.42;
+
+    float y=base
+      +.30*sin(2.2*u)
+      -.12*u*u
+      +.06*abs(v)*sin(3.14159265*u);
+
+    return vec3(
+      x*cos(ang)-z*sin(ang),
+      y,
+      x*sin(ang)+z*cos(ang)
+    );
+  }
+
+  float ang=id*1.256637;
+  float w=.095*(1.0-u);
+  float r=.03+u*.52;
+  float y=-.06+.16*sin(u*2.2)-.25*u*u;
+
+  return vec3(
+    r*cos(ang)-v*w*sin(ang),
+    y,
+    r*sin(ang)+v*w*cos(ang)
+  );
+}
+
+void main(){
+  float type=a.x;
+  float id=a.y;
+  float u=a.z;
+  float v=a.w;
+
+  vec3 p=surf(type,id,u,v);
+
+  vec3 right=normalize(
+    surf(type,id,u,v+.02)
+    -surf(type,id,u,v-.02)
+  );
+
+  vec3 up=
+    surf(type,id,min(u+.01,1.0),v)
+    -surf(type,id,max(u-.01,0.0),v);
+
+  up=normalize(up-right*dot(up,right));
+
+  if(type>.5&&type<1.5){
+    vec3 tmp=right;
+    right=up;
+    up=tmp;
+  }
+
+  vec2 c=vec2(
+    float(gl_VertexID&1)-.5,
+    float(gl_VertexID>>1)-.5
+  );
+
+  float h=type<.5?.022:.019;
+  float w=h*b.z*2048.0/64.0;
+
+  float row=floor((p.y+3.0)*14.0)+floor(time*12.0);
+  float burst=step(.45,hash(row));
+
+  p.x+=glitch*(hash(row*1.7)-.5)*1.1*burst
+      +glitch*(b.w-.5)*.35;
+
+  p.y+=glitch*(hash(b.w*91.0)-.5)*.25;
+
+  float stretch=1.0+glitch*burst*3.5*b.w;
+
+  vec3 pos=p
+    +right*c.x*w*stretch*(1.0+.4*soft)
+    +up*c.y*h*(1.0+3.5*soft);
+
+  gl_Position=VP*vec4(pos,1.0);
+
+  uv=vec2(
+    b.x+(c.x+.5)*b.z,
+    b.y+(.5-c.y)*64.0/1920.0
+  );
+
+  if(type<.5){
+    vec3 n=normalize(cross(right,up));
+
+    float light=.82+.28*abs(
+      dot(n,normalize(vec3(.35,.85,.4)))
+    );
+
+    vec3 base=mix(
+      vec3(.62,.12,.27),
+      vec3(.95,.42,.58),
+      smoothstep(.05,.9,u)
+    );
+
+    float rim=max(
+      smoothstep(.975,.99,u),
+      smoothstep(.97,.99,abs(v))*.7
+    );
+
+    base=light
+      *(.66+.56*fract(id*.6180339))
+      *mix(.76,1.05,smoothstep(.1,.8,u))
+      *base;
+
+    base=mix(base,vec3(1.0,.74,.84),rim*.6);
+    base=mix(base,vec3(.98,.56,.70),.22*step(.92,b.w));
+
+    col=vec4(
+      mix(base,vec3(1.0,.42,.95),glitch),
+      .86
+    );
+  }else{
+    col=vec4(
+      mix(vec3(.18,.42,.32),vec3(.55,.78,.64),b.w),
+      .86
+    );
+
+    col.rgb=mix(col.rgb,vec3(.35,1.0,.70),glitch);
+  }
+}`;
+
+/* =================================================
+   5. FRAGMENT SHADER
+================================================= */
+
+const FS=`#version 300 es
+precision mediump float;
+
+in vec2 uv;
+in vec4 col;
+
+uniform sampler2D tex;
+uniform float dim;
+uniform mediump float soft;
+
+out vec4 o;
+
+void main(){
+  if(soft>.5){
+    o=vec4(col.rgb*dim,.03);
+    return;
+  }
+
+  float m=texture(tex,uv).a;
+  float al=(m+.46)*col.a;
+
+  if(al<.05) discard;
+
+  o=vec4(
+    col.rgb*dim*(.82+.32*m),
+    min(al,1.0)
+  );
+}`;
+
+/* =================================================
+   6. WEBGL SETUP
+================================================= */
+
+function compileShader(type,source){
+  const shader=gl.createShader(type);
+
+  gl.shaderSource(shader,source);
+  gl.compileShader(shader);
+
+  if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS)){
+    throw new Error(gl.getShaderInfoLog(shader));
+  }
+
+  return shader;
+}
+
+const prog=gl.createProgram();
+
+gl.attachShader(prog,compileShader(gl.VERTEX_SHADER,VS));
+gl.attachShader(prog,compileShader(gl.FRAGMENT_SHADER,FS));
+
+gl.linkProgram(prog);
+
+if(!gl.getProgramParameter(prog,gl.LINK_STATUS)){
+  throw new Error(gl.getProgramInfoLog(prog));
+}
+
+gl.useProgram(prog);
+
+function bindInstanceAttr(name,data){
+  const buffer=gl.createBuffer();
+
+  gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
+  gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);
+
+  const loc=gl.getAttribLocation(prog,name);
+
+  gl.enableVertexAttribArray(loc);
+  gl.vertexAttribPointer(loc,4,gl.FLOAT,false,0,0);
+  gl.vertexAttribDivisor(loc,1);
+}
+
+bindInstanceAttr("a",A);
+bindInstanceAttr("b",B);
+
+const tex=gl.createTexture();
+
+gl.bindTexture(gl.TEXTURE_2D,tex);
+
+gl.texImage2D(
+  gl.TEXTURE_2D,
+  0,
+  gl.RGBA,
+  gl.RGBA,
+  gl.UNSIGNED_BYTE,
+  atlas
+);
+
+gl.generateMipmap(gl.TEXTURE_2D);
+
+gl.texParameteri(
+  gl.TEXTURE_2D,
+  gl.TEXTURE_MIN_FILTER,
+  gl.LINEAR_MIPMAP_LINEAR
+);
+
+gl.texParameteri(
+  gl.TEXTURE_2D,
+  gl.TEXTURE_MAG_FILTER,
+  gl.LINEAR
+);
+
+gl.enable(gl.DEPTH_TEST);
+gl.enable(gl.BLEND);
+gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+
+const U=name=>gl.getUniformLocation(prog,name);
+
+const uVP=U("VP");
+const uOpen=U("open");
+const uGl=U("glitch");
+const uT=U("time");
+const uDim=U("dim");
+const uSoft=U("soft");
+
+/* =================================================
+   7. CAMERA ANIMATION
+================================================= */
+
+const KEYS=[
+  [0,0,3.3,.06,0,.15],
+  [2.2,0,2.8,.08,.5,.40],
+  [4.6,.05,2.4,.14,1,.58],
+  [6,.45,2.2,.62,1.4,.45],
+  [7.8,.90,2.5,.80,1.8,.25],
+  [9.4,1,2.1,.95,2.1,.25],
+  [12,1,2.4,.55,2.6,.20],
+  [13.6,1,1.8,-.55,3,-.10],
+  [15,1,2,-.35,3.3,-.10],
+  [16.3,1,2.7,.36,3.7,.28],
+  [19,1,2.6,.46,4.5,.28],
+  [21.8,1,2.8,.34,5.3,.25],
+  [24,1,3.6,-.16,6,-.60],
+  [26.5,1,3.9,-.12,6.5,-.75]
+];
+
+function sampleKeyframes(t){
+  let i=0;
+
+  while(i<KEYS.length-2&&t>KEYS[i+1][0]){
+    i++;
+  }
+
+  const p=KEYS[i];
+  const q=KEYS[i+1];
+
+  let f=Math.min(
+    1,
+    Math.max(0,(t-p[0])/Math.max(1e-5,q[0]-p[0]))
+  );
+
+  f=f*f*(3-2*f);
+
+  return p.map((v,j)=>v+(q[j]-v)*f);
+}
+
+function viewProj(dist,el,az,ty,aspect){
+  const eye=[
+    dist*Math.cos(el)*Math.sin(az),
+    ty+dist*Math.sin(el),
+    dist*Math.cos(el)*Math.cos(az)
+  ];
+
+  const norm=v=>{
+    const l=Math.hypot(...v)||1;
+    return v.map(x=>x/l);
+  };
+
+  const cross=(a,b)=>[
+    a[1]*b[2]-a[2]*b[1],
+    a[2]*b[0]-a[0]*b[2],
+    a[0]*b[1]-a[1]*b[0]
+  ];
+
+  const dot=(a,b)=>
+    a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+
+  const z=norm([eye[0],eye[1]-ty,eye[2]]);
+  const x=norm(cross([0,1,0],z));
+  const y=cross(z,x);
+
+  const V=[
+    x[0],y[0],z[0],0,
+    x[1],y[1],z[1],0,
+    x[2],y[2],z[2],0,
+    -dot(x,eye),-dot(y,eye),-dot(z,eye),1
+  ];
+
+  const f=1/Math.tan(.36);
+  const near=.05;
+  const far=40;
+
+  const Pm=[
+    f/Math.max(1,aspect*1.25)*Math.min(1,1/aspect*.9),0,0,0,
+    0,0,0,0,
+    0,0,(far+near)/(near-far),-1,
+    0,0,(2*far*near)/(near-far),0
+  ];
+
+  Pm[5]=Pm[0]*aspect;
+
+  const M=new Float32Array(16);
+
+  for(let c=0;c<4;c++){
+    for(let r=0;r<4;r++){
+      for(let k=0;k<4;k++){
+        M[c*4+r]+=Pm[k*4+r]*V[c*4+k];
+      }
+    }
+  }
+
+  return M;
+}
+
+/* =================================================
+   8. PHRASE MOSAIC
+================================================= */
+
+const words=[];
+
+{
+  const ctx=document.createElement("canvas").getContext("2d");
+  ctx.font="52px Georgia,serif";
+
+  let k=0;
+
+  for(let row=0;row<30;row++){
+    let x=-1300-rnd()*200;
+
+    while(x<1300){
+      const s=P[(k++*37)%P.length];
+      const w=ctx.measureText(s).width;
+      const size=.8+rnd()*.45;
+
+      words.push({
+        s,
+        size,
+        x:(x+w*size/2)/1000,
+        y:(row-14.5)*.072+(rnd()-.5)*.02,
+        r:rnd()<.07
+          ?(rnd()-.5)*2.4
+          :(rnd()-.5)*.09
+      });
+
+      x+=w*size+26;
+    }
+  }
+}
+
+function closeUp(t,W,H){
+  const a=Math.max(
+    0,
+    Math.min((t-9.3)/.6,1,(14.2-t)/.8)
+  );
+
+  if(a<=0)return;
+
+  const p=Math.max(0,t-9.3)/4.9;
+  const zoom=.42+Math.pow(p,1.7)*4.2;
+
+  g2.save();
+  g2.translate(W/2,H/2);
+
+  g2.rotate(
+    -.35+
+    .42*Math.min(1,p*1.8)+
+    Math.pow(p,3)*1.3
+  );
+
+  g2.scale(zoom,zoom);
+  g2.textAlign="center";
+  g2.textBaseline="middle";
+  g2.shadowColor="#000";
+  g2.shadowBlur=10;
+
+  for(const w of words){
+    const d=Math.hypot(w.x,w.y*1.25);
+
+    if(p<.35&&d>.45+p*2)continue;
+
+    g2.save();
+    g2.translate(w.x*W,w.y*W);
+    g2.rotate(w.r);
+    g2.font=`${W*.052*w.size}px Georgia,serif`;
+
+    g2.fillStyle=`rgba(
+      ${w.size>1?"172,205,190":"128,160,150"},
+      ${a*(w.size>1?.95:.65)}
+    )`;
+
+    g2.fillText(w.s,0,0);
+    g2.restore();
+  }
+
+  g2.restore();
+}
+
+/* =================================================
+   9. GLOW
+================================================= */
+
+const small=document.createElement("canvas");
+const sg=small.getContext("2d");
+
+function glow(a,W,H){
+  small.width=Math.max(1,(W/7)|0);
+  small.height=Math.max(1,(H/7)|0);
+
+  sg.clearRect(0,0,small.width,small.height);
+  sg.drawImage(glc,0,0,small.width,small.height);
+
+  g2.save();
+  g2.globalCompositeOperation="lighter";
+  g2.globalAlpha=a;
+  g2.drawImage(small,0,0,W,H);
+  g2.restore();
+}
+
+/* =================================================
+   10. GLITCH
+================================================= */
+
+function glitchBars(t,g,W,H){
+  if(g<.02)return;
+
+  const k=glc.width/Math.max(1,W);
+  const tick=Math.floor(t*14);
+
+  const r=n=>{
+    const x=Math.sin(n*127.1+tick*311.7)*43758.5453;
+    return x-Math.floor(x);
+  };
+
+  g2.save();
+  g2.globalCompositeOperation="lighter";
+
+  for(let i=0;i<70;i++){
+    const y=r(i)*H;
+    const h=2+r(i+100)*13;
+    const dx=(r(i+200)-.5)*W*.55*g;
+    const stretch=1+r(i+300)*1.3*g;
+
+    g2.globalAlpha=(.25+.55*r(i+400))*g;
+
+    g2.drawImage(
+      glc,
+      0,y*k,glc.width,h*k,
+      W/2-(W*stretch)/2+dx,
+      y,W*stretch,h
+    );
+  }
+
+  g2.globalCompositeOperation="source-over";
+  g2.imageSmoothingEnabled=false;
+
+  for(let i=0;i<34*g;i++){
+    const x=r(i+1200)*W;
+    const y=r(i+1300)*H;
+    const bw=18+r(i+1400)*70;
+    const bh=8+r(i+1500)*30;
+
+    g2.globalAlpha=.75*g;
+
+    g2.drawImage(
+      glc,
+      x*k,y*k,bw*k/3,bh*k/3,
+      x+(r(i+1600)-.5)*50,y,bw,bh
+    );
+  }
+
+  for(let i=0;i<80*g;i++){
+    g2.fillStyle=[
+      "#c94fae",
+      "#e8dbe8",
+      "#4fd99a",
+      "#07040a"
+    ][i%4];
+
+    g2.globalAlpha=(.1+r(i+500)*.4)*g;
+
+    g2.fillRect(
+      r(i+600)*W*1.1-W*.1,
+      r(i+700)*H,
+      r(i+800)*W*.18,
+      1+r(i+900)*5
+    );
+  }
+
+  g2.globalAlpha=.9*g;
+  g2.font=`${W*.03}px Georgia,serif`;
+
+  for(let i=0;i<34*g;i++){
+    g2.fillStyle=i%3?"#e9d6e6":"#8dffc4";
+
+    g2.fillText(
+      P[(i*11+Math.floor(t*3))%P.length],
+      r(i+1000)*W*.95,
+      i%3?r(i+1100)*H:H*(.72+r(i+1100)*.27)
+    );
+  }
+
+  g2.restore();
+}
+
+/* =================================================
+   11. PHRASE PANEL
+================================================= */
+
+const esc=s=>
+  s.replace(/&/g,"&amp;")
+   .replace(/</g,"&lt;")
+   .replace(/>/g,"&gt;");
+
+function codePanel(t){
+  const pos=Math.min(t/16,1)*P.length;
+  const last=Math.min(Math.floor(pos),P.length-1);
+  let out="";
+
+  for(let i=Math.max(0,last-6);i<=last;i++){
+    const s=i===last&&t<16
+      ?P[i].slice(0,Math.ceil((pos%1)*P[i].length))
+      :P[i];
+
+    out+=`<em>${i+1}</em>{ "phrase": <u>"${esc(s)}"</u> }\n`;
+  }
+
+  $("pre").innerHTML=out;
+}
+
+/* =================================================
+   12. BACKGROUND MP3
+================================================= */
+
+const music=$("bgMusic");
+const musicBtn=$("musicBtn");
+
+const START_TIME=64;
+
+let hasStartedFrom64=false;
+let metadataReady=false;
+let loadingAudio=false;
+
+music.addEventListener("loadedmetadata",()=>{
+  metadataReady=true;
+  loadingAudio=false;
+
+  musicBtn.textContent="♫ Play music";
+
+  console.log("Song loaded. Duration:",music.duration);
+});
+
+music.addEventListener("error",()=>{
+  loadingAudio=false;
+  musicBtn.disabled=false;
+  musicBtn.textContent="♫ Audio unavailable";
+
+  console.error(
+    "Could not load song.mp3. Check the filename and file location."
+  );
+});
+
+music.addEventListener("play",()=>{
+  musicBtn.textContent="♫ Music playing · pause";
+  musicBtn.classList.add("playing");
+});
+
+music.addEventListener("pause",()=>{
+  musicBtn.classList.remove("playing");
+
+  if(!music.ended){
+    musicBtn.textContent=hasStartedFrom64
+      ?"♫ Resume music"
+      :"♫ Play music";
+  }
+});
+
+music.addEventListener("ended",()=>{
+  hasStartedFrom64=false;
+  musicBtn.textContent="♫ Replay from 1:04";
+  musicBtn.classList.remove("playing");
+});
+
+musicBtn.addEventListener("click",async()=>{
+  if(!music.paused){
+    music.pause();
+    return;
+  }
+
+  try{
+    musicBtn.disabled=true;
+
+    if(!metadataReady){
+      loadingAudio=true;
+      musicBtn.textContent="♫ Loading audio...";
+
+      music.load();
+
+      musicBtn.disabled=false;
+      musicBtn.textContent="♫ Tap again when loaded";
+
+      return;
+    }
+
+    if(music.duration<=START_TIME){
+      throw new Error(
+        "The audio file must be longer than 1 minute and 4 seconds."
+      );
+    }
+
+    if(!hasStartedFrom64){
+      music.currentTime=START_TIME;
+      hasStartedFrom64=true;
+    }
+
+    await music.play();
+
+    musicBtn.disabled=false;
+
+  }catch(error){
+    console.error("Music playback error:",error);
+
+    musicBtn.disabled=false;
+    musicBtn.textContent="♫ Tap to retry";
+    hasStartedFrom64=false;
+  }
+});
+
+/* =================================================
+   13. LOVE MESSAGE SEQUENCE
+================================================= */
+
+const introductionMessages=[
+  {
+    text:"I loveee Youuu",
+    speed:.055,
+    hold:.48,
+    erase:.012
+  },
+  {
+    text:"I love you so much",
+    speed:.052,
+    hold:.50,
+    erase:.012
+  },
+  {
+    text:"I love you endlessly",
+    speed:.050,
+    hold:.52,
+    erase:.012
+  },
+  {
+    text:"and also am boreed rn only if someonee was heree 👀 😜",
+    speed:.036,
+    hold:2.8,
+    erase:.012
+  },
+  {
+    text:"Anyways",
+    speed:.070,
+    hold:.70,
+    erase:.020
+  }
+];
+
+const continuingMessages=[
+  {
+    text:"I love you, Brician",
+    speed:.055,
+    hold:.65,
+    erase:.012
+  },
+  {
+    text:"I just wanted to say I love you",
+    speed:.050,
+    hold:.60,
+    erase:.012
+  },
+  {
+    text:"I hope your day is going okay",
+    speed:.050,
+    hold:.65,
+    erase:.012
+  },
+  {
+    text:"Sending you a little love",
+    speed:.050,
+    hold:.65,
+    erase:.012
+  },
+  {
+    text:"I love youuu",
+    speed:.055,
+    hold:.70,
+    erase:.012
+  }
+];
+
+function messageDuration(message){
+  const length=Array.from(message.text).length;
+
+  return (
+    length*message.speed+
+    message.hold+
+    length*message.erase
+  );
+}
+
+const introDuration=introductionMessages.reduce(
+  (total,message)=>total+messageDuration(message),
+  0
+);
+
+const continuingDuration=continuingMessages.reduce(
+  (total,message)=>total+messageDuration(message),
+  0
+);
+
+function getMessageState(elapsed){
+  let item=null;
+  let localTime=0;
+
+  if(elapsed<introDuration){
+    localTime=elapsed;
+
+    for(const message of introductionMessages){
+      const duration=messageDuration(message);
+
+      if(localTime<duration){
+        item=message;
+        break;
+      }
+
+      localTime-=duration;
+    }
+  }else{
+    localTime=(elapsed-introDuration)%continuingDuration;
+
+    for(const message of continuingMessages){
+      const duration=messageDuration(message);
+
+      if(localTime<duration){
+        item=message;
+        break;
+      }
+
+      localTime-=duration;
+    }
+  }
+
+  if(!item){
+    item=continuingMessages[continuingMessages.length-1];
+    localTime=0;
+  }
+
+  const chars=Array.from(item.text);
+  const typingDuration=chars.length*item.speed;
+  const holdingEnd=typingDuration+item.hold;
+
+  if(localTime<typingDuration){
+    const count=Math.min(
+      chars.length,
+      Math.floor(localTime/item.speed)+1
+    );
+
+    return {
+      text:chars.slice(0,count).join(""),
+      cursor:true
     };
+  }
 
-    const A = new Float32Array(TOTAL4);
-    const B = new Float32Array(TOTAL4);
-    const PETALS = 24;
+  if(localTime<holdingEnd){
+    return {
+      text:item.text,
+      cursor:false
+    };
+  }
 
-    for (let k = 0; k < TOTAL; k++) {
-      const q = rnd();
+  const eraseElapsed=localTime-holdingEnd;
+  const erased=Math.floor(eraseElapsed/item.erase);
+  const count=Math.max(0,chars.length-erased);
 
-      let type = 0;
-      let id = 0;
-      let u = rnd();
-      let v = rnd() * 2 - 1;
+  return {
+    text:chars.slice(0,count).join(""),
+    cursor:true
+  };
+}
 
-      if (q < .90) {
-        type = 0;
-        id = Math.floor(Math.pow(rnd(), .72) * PETALS);
-        u = Math.pow(u, .62);
+/* =================================================
+   14. ANIMATION LOOP
+================================================= */
 
-        const e = rnd();
+let start=performance.now();
+let paused=false;
+let held=0;
 
-        if (e < .14) {
-          u = 1 - rnd() * .015;
-        } else if (e < .18) {
-          v = (rnd() < .5 ? -1 : 1) * (1 - rnd() * .02);
-        }
-      } else if (q < .935) {
-        type = 1;
-      } else if (q < .975) {
-        type = 2;
-        id = Math.floor(rnd() * 3);
+fx.onclick=()=>{
+  paused=!paused;
 
-        if (rnd() < .3) {
-          v = v < 0 ? -1 : 1;
-        }
-      } else {
-        type = 3;
-        id = Math.floor(rnd() * 5);
-      }
+  if(!paused){
+    start=performance.now()-held*1000;
+  }
+};
 
-      const p = k % P.length;
-      const k4 = k * 4;
+function frame(now){
+  const t=window.FIXED_T??(
+    paused
+      ?held
+      :((Math.max(0,now-start)/1000)%DURATION)
+  );
 
-      A.set([type, id, u, v], k4);
+  held=t;
 
-      B.set([
-        ((p % 4) * 512) / 2048,
-        (Math.floor(p / 4) * 64) / 1920,
-        widths[p] / 2048,
-        rnd()
-      ], k4);
+  const dpr=Math.min(window.devicePixelRatio||1,2);
+  const W=Math.max(1,glc.clientWidth);
+  const H=Math.max(1,glc.clientHeight);
+
+  if(
+    glc.width!==Math.round(W*dpr)||
+    glc.height!==Math.round(H*dpr)
+  ){
+    for(const canvas of [glc,fx]){
+      canvas.width=Math.round(W*dpr);
+      canvas.height=Math.round(H*dpr);
     }
-
-    // --------------------------------------------------
-    // VERTEX SHADER
-    // --------------------------------------------------
-
-    const VS = `#version 300 es
-    in vec4 a;
-    in vec4 b;
-
-    uniform mat4 VP;
-    uniform float open, glitch, time;
-    uniform mediump float soft;
-
-    out vec2 uv;
-    out vec4 col;
-
-    float hash(float n) {
-      return fract(sin(n) * 43758.5453123);
-    }
-
-    vec3 surf(float type, float id, float u, float v) {
-      if (type < 0.5) {
-        float l = id / 23.0;
-        float ang = id * 2.3999632;
-
-        float uu = u * (
-          1.0 - 0.24 * v * v * v * v - 0.05 * v * v
-        );
-
-        float len = mix(0.92, 1.68, pow(l, 0.75));
-        float r = 0.015 + 0.09 * l;
-        float y = 0.34 * (1.0 - l) * (1.0 - l) * open - 0.04 * l;
-        float stepLen = (uu * len) / 8.0;
-
-        for (int i = 0; i < 8; i++) {
-          float s = (float(i) + 0.5) / 8.0 * uu;
-
-          float bloomTh =
-              mix(0.75, 1.62, l)
-            - mix(1.05, 1.35, l) * smoothstep(0.0, 0.78, s)
-            + mix(0.10, 2.05, l * l) * smoothstep(0.66, 1.0, s);
-
-          float budTh =
-            mix(0.55, 1.05, l)
-            - mix(0.90, 1.55, l) * s;
-
-          float th = mix(budTh, bloomTh, open);
-
-          r += sin(th) * stepLen;
-          y += cos(th) * stepLen;
-        }
-
-        float wide = pow(
-          sin(3.14159265 * min(uu * 0.55 + 0.07, 1.0)),
-          0.55
-        );
-
-        float halfSpan = mix(2.1, 1.02, l) * wide;
-        float t = ang + v * halfSpan * mix(1.1, 1.0, open);
-        float wave = uu * uu * uu * (0.15 + 0.85 * open);
-
-        r += wave * (
-          0.045 * sin(v * 6.0 + id * 3.0)
-          + 0.02 * sin(v * 13.0 + id)
-        ) + 0.07 * v * v * uu * open;
-
-        y += wave * (
-          0.05 * sin(v * 4.0 + id * 1.7)
-          + 0.018 * sin(v * 11.0)
-        ) - 0.05 * v * v * wave;
-
-        r = max(r, 0.01) * (1.0 + 0.02 * fract(id * 0.37));
-
-        float egg = mix(0.84, 1.0, open);
-
-        return vec3(
-          r * egg * cos(t),
-          y * mix(1.20, 1.0, open),
-          r * egg * sin(t)
-        );
-      }
-
-      if (type < 1.5) {
-        float t = v * 3.14159265;
-        float sway = 0.045 * sin(u * 2.4 + 0.4);
-
-        return vec3(
-          0.032 * cos(t) + sway,
-          -2.35 * (1.0 - u),
-          0.032 * sin(t) + 0.02 * cos(u * 2.0)
-        );
-      }
-
-      if (type < 2.5) {
-        float ang = id * 2.3 + 0.4;
-        float w = 0.22 * sin(3.14159265 * u) * (1.0 - 0.42 * u);
-        float x = u * 0.64;
-        float z = v * w;
-        float base = -1.72 + id * 0.42;
-
-        float y =
-          base
-          + 0.30 * sin(2.2 * u)
-          - 0.12 * u * u
-          + 0.06 * abs(v) * sin(3.14159265 * u);
-
-        return vec3(
-          x * cos(ang) - z * sin(ang),
-          y,
-          x * sin(ang) + z * cos(ang)
-        );
-      }
-
-      float ang = id * 1.256637;
-      float w = 0.095 * (1.0 - u);
-      float r = 0.03 + u * 0.52;
-      float y = -0.06 + 0.16 * sin(u * 2.2) - 0.25 * u * u;
-
-      return vec3(
-        r * cos(ang) - v * w * sin(ang),
-        y,
-        r * sin(ang) + v * w * cos(ang)
-      );
-    }
-
-    void main() {
-      float type = a.x;
-      float id = a.y;
-      float u = a.z;
-      float v = a.w;
-
-      vec3 p = surf(type, id, u, v);
-
-      vec3 right = normalize(
-        surf(type, id, u, v + 0.02) -
-        surf(type, id, u, v - 0.02)
-      );
-
-      vec3 up =
-        surf(type, id, min(u + 0.01, 1.0), v) -
-        surf(type, id, max(u - 0.01, 0.0), v);
-
-      up = normalize(up - right * dot(up, right));
-
-      if (type > 0.5 && type < 1.5) {
-        vec3 tmp = right;
-        right = up;
-        up = tmp;
-      }
-
-      vec2 c = vec2(
-        float(gl_VertexID & 1) - 0.5,
-        float(gl_VertexID >> 1) - 0.5
-      );
-
-      float h = type < 0.5 ? 0.022 : 0.019;
-      float w = h * b.z * 2048.0 / 64.0;
-
-      float row = floor((p.y + 3.0) * 14.0) + floor(time * 12.0);
-      float burst = step(0.45, hash(row));
-
-      p.x += glitch * (hash(row * 1.7) - 0.5) * 1.1 * burst
-           + glitch * (b.w - 0.5) * 0.35;
-
-      p.y += glitch * (hash(b.w * 91.0) - 0.5) * 0.25;
-
-      float stretch = 1.0 + glitch * burst * 3.5 * b.w;
-
-      vec3 pos =
-        p
-        + right * c.x * w * stretch * (1.0 + 0.4 * soft)
-        + up * c.y * h * (1.0 + 3.5 * soft);
-
-      gl_Position = VP * vec4(pos, 1.0);
-
-      uv = vec2(
-        b.x + (c.x + 0.5) * b.z,
-        b.y + (0.5 - c.y) * 64.0 / 1920.0
-      );
-
-      if (type < 0.5) {
-        vec3 n = normalize(cross(right, up));
-
-        float light = 0.82 + 0.28 * abs(
-          dot(n, normalize(vec3(0.35, 0.85, 0.4)))
-        );
-
-        vec3 base = mix(
-          vec3(0.62, 0.12, 0.27),
-          vec3(0.95, 0.42, 0.58),
-          smoothstep(0.05, 0.9, u)
-        );
-
-        float rim = max(
-          smoothstep(0.975, 0.99, u),
-          smoothstep(0.97, 0.99, abs(v)) * 0.7
-        );
-
-        base =
-          light
-          * (0.66 + 0.56 * fract(id * 0.6180339))
-          * mix(0.76, 1.05, smoothstep(0.1, 0.8, u))
-          * base;
-
-        base = mix(base, vec3(1.0, 0.74, 0.84), rim * 0.6);
-        base = mix(base, vec3(0.98, 0.56, 0.70), 0.22 * step(0.92, b.w));
-
-        col = vec4(mix(base, vec3(1.0, 0.42, 0.95), glitch), 0.86);
-      } else {
-        col = vec4(
-          mix(vec3(0.18, 0.42, 0.32), vec3(0.55, 0.78, 0.64), b.w),
-          0.86
-        );
-
-        col.rgb = mix(col.rgb, vec3(0.35, 1.0, 0.70), glitch);
-      }
-    }`;
-
-    // --------------------------------------------------
-    // FRAGMENT SHADER
-    // --------------------------------------------------
-
-    const FS = `#version 300 es
-    precision mediump float;
-
-    in vec2 uv;
-    in vec4 col;
-
-    uniform sampler2D tex;
-    uniform float dim;
-    uniform mediump float soft;
-
-    out vec4 o;
-
-    void main() {
-      if (soft > 0.5) {
-        o = vec4(col.rgb * dim, 0.03);
-        return;
-      }
-
-      float m = texture(tex, uv).a;
-      float al = (m + 0.46) * col.a;
-
-      if (al < 0.05) discard;
-
-      o = vec4(col.rgb * dim * (0.82 + 0.32 * m), min(al, 1.0));
-    }`;
-
-    function compileShader(type, source) {
-      const shader = gl.createShader(type);
-
-      gl.shaderSource(shader, source);
-      gl.compileShader(shader);
-
-      if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
-        throw new Error(gl.getShaderInfoLog(shader));
-      }
-
-      return shader;
-    }
-
-    const prog = gl.createProgram();
-
-    gl.attachShader(prog, compileShader(gl.VERTEX_SHADER, VS));
-    gl.attachShader(prog, compileShader(gl.FRAGMENT_SHADER, FS));
-
-    gl.linkProgram(prog);
-
-    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
-      throw new Error(gl.getProgramInfoLog(prog));
-    }
-
-    gl.useProgram(prog);
-
-    function bindInstanceAttr(name, data) {
-      const buffer = gl.createBuffer();
-
-      gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-      gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
-
-      const loc = gl.getAttribLocation(prog, name);
-
-      gl.enableVertexAttribArray(loc);
-      gl.vertexAttribPointer(loc, 4, gl.FLOAT, false, 0, 0);
-      gl.vertexAttribDivisor(loc, 1);
-    }
-
-    bindInstanceAttr("a", A);
-    bindInstanceAttr("b", B);
-
-    const tex = gl.createTexture();
-
-    gl.bindTexture(gl.TEXTURE_2D, tex);
-
-    gl.texImage2D(
-      gl.TEXTURE_2D,
+  }
+
+  const [,open,dist,el,az,ty]=sampleKeyframes(t);
+
+  const glitch=t<5.8
+    ?Math.min(1,(5.8-t)/2.6)
+    :Math.max(0,(t-25.6)/.8);
+
+  const count=t<9.5
+    ?Math.floor(
+      TOTAL*(1-Math.pow(1-t/9.5,2.4))*.96+
+      TOTAL*.04
+    )
+    :TOTAL;
+
+  gl.viewport(0,0,glc.width,glc.height);
+
+  // Transparent canvas: one shared background across the page.
+  gl.clearColor(.027,.012,.035,0);
+
+  gl.clear(
+    gl.COLOR_BUFFER_BIT|
+    gl.DEPTH_BUFFER_BIT
+  );
+
+  gl.uniformMatrix4fv(
+    uVP,
+    false,
+    viewProj(dist,el,az,ty,W/H)
+  );
+
+  gl.uniform1f(uOpen,open);
+  gl.uniform1f(uGl,glitch);
+  gl.uniform1f(uT,t);
+
+  gl.uniform1f(
+    uDim,
+    1-.8*Math.max(
       0,
-      gl.RGBA,
-      gl.RGBA,
-      gl.UNSIGNED_BYTE,
-      atlas
-    );
-
-    gl.generateMipmap(gl.TEXTURE_2D);
-
-    gl.texParameteri(
-      gl.TEXTURE_2D,
-      gl.TEXTURE_MIN_FILTER,
-      gl.LINEAR_MIPMAP_LINEAR
-    );
-
-    gl.texParameteri(
-      gl.TEXTURE_2D,
-      gl.TEXTURE_MAG_FILTER,
-      gl.LINEAR
-    );
-
-    gl.enable(gl.DEPTH_TEST);
-    gl.enable(gl.BLEND);
-    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-
-    const U = name => gl.getUniformLocation(prog, name);
-
-    const uVP = U("VP");
-    const uOpen = U("open");
-    const uGl = U("glitch");
-    const uT = U("time");
-    const uDim = U("dim");
-    const uSoft = U("soft");
-
-    // --------------------------------------------------
-    // CAMERA ANIMATION
-    // --------------------------------------------------
-
-    const KEYS = [
-      [0.0,  0.00, 3.3,  0.06, 0.0,  0.15],
-      [2.2,  0.00, 2.8,  0.08, 0.5,  0.40],
-      [4.6,  0.05, 2.4,  0.14, 1.0,  0.58],
-      [6.0,  0.45, 2.2,  0.62, 1.4,  0.45],
-      [7.8,  0.90, 2.5,  0.80, 1.8,  0.25],
-      [9.4,  1.00, 2.1,  0.95, 2.1,  0.25],
-      [12.0, 1.00, 2.4,  0.55, 2.6,  0.20],
-      [13.6, 1.00, 1.8, -0.55, 3.0, -0.10],
-      [15.0, 1.00, 2.0, -0.35, 3.3, -0.10],
-      [16.3, 1.00, 2.7,  0.36, 3.7,  0.28],
-      [19.0, 1.00, 2.6,  0.46, 4.5,  0.28],
-      [21.8, 1.00, 2.8,  0.34, 5.3,  0.25],
-      [24.0, 1.00, 3.6, -0.16, 6.0, -0.60],
-      [26.5, 1.00, 3.9, -0.12, 6.5, -0.75]
-    ];
-
-    function sampleKeyframes(t) {
-      let i = 0;
-
-      while (i < KEYS.length - 2 && t > KEYS[i + 1][0]) {
-        i++;
-      }
-
-      const p = KEYS[i];
-      const q = KEYS[i + 1];
-
-      let f = Math.min(
+      Math.min(
+        (t-9.2)/.5,
         1,
-        Math.max(0, (t - p[0]) / Math.max(1e-5, q[0] - p[0]))
-      );
-
-      f = f * f * (3 - 2 * f);
-
-      return p.map((v, j) => v + (q[j] - v) * f);
-    }
-
-    function viewProj(dist, el, az, ty, aspect) {
-      const eye = [
-        dist * Math.cos(el) * Math.sin(az),
-        ty + dist * Math.sin(el),
-        dist * Math.cos(el) * Math.cos(az)
-      ];
-
-      const norm = v => {
-        const l = Math.hypot(...v) || 1;
-        return v.map(x => x / l);
-      };
-
-      const cross = (a, b) => [
-        a[1] * b[2] - a[2] * b[1],
-        a[2] * b[0] - a[0] * b[2],
-        a[0] * b[1] - a[1] * b[0]
-      ];
-
-      const dot = (a, b) =>
-        a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-
-      const z = norm([eye[0], eye[1] - ty, eye[2]]);
-      const x = norm(cross([0,1,0], z));
-      const y = cross(z, x);
-
-      const V = [
-        x[0], y[0], z[0], 0,
-        x[1], y[1], z[1], 0,
-        x[2], y[2], z[2], 0,
-        -dot(x,eye), -dot(y,eye), -dot(z,eye), 1
-      ];
-
-      const f = 1 / Math.tan(.36);
-      const near = .05;
-      const far = 40;
-
-      const Pm = [
-        f / Math.max(1,aspect * 1.25) * Math.min(1,1 / aspect * .9),0,0,0,
-        0,0,0,0,
-        0,0,(far + near) / (near - far),-1,
-        0,0,(2 * far * near) / (near - far),0
-      ];
-
-      Pm[5] = Pm[0] * aspect;
-
-      const M = new Float32Array(16);
-
-      for (let c=0;c<4;c++) {
-        for (let r=0;r<4;r++) {
-          for (let k=0;k<4;k++) {
-            M[c*4+r] += Pm[k*4+r] * V[c*4+k];
-          }
-        }
-      }
-
-      return M;
-    }
-
-    // --------------------------------------------------
-    // CLOSE-UP LOVE PHRASES
-    // --------------------------------------------------
-
-    const words = [];
-
-    {
-      const ctx = document.createElement("canvas").getContext("2d");
-      ctx.font = "52px Georgia, serif";
-
-      let k = 0;
-
-      for (let row=0;row<30;row++) {
-        let x = -1300 - rnd() * 200;
-
-        while (x < 1300) {
-          const s = P[(k++ * 37) % P.length];
-          const w = ctx.measureText(s).width;
-          const size = .8 + rnd() * .45;
-
-          words.push({
-            s,
-            size,
-            x: (x + w * size / 2) / 1000,
-            y: (row - 14.5) * .072 + (rnd() - .5) * .02,
-            r: rnd() < .07
-              ? (rnd() - .5) * 2.4
-              : (rnd() - .5) * .09
-          });
-
-          x += w * size + 26;
-        }
-      }
-    }
-
-    function closeUp(t,W,H) {
-      const a = Math.max(
-        0,
-        Math.min((t - 9.3) / .6, 1, (14.2 - t) / .8)
-      );
-
-      if (a <= 0) return;
-
-      const p = Math.max(0,t - 9.3) / 4.9;
-      const zoom = .42 + Math.pow(p,1.7) * 4.2;
-
-      g2.save();
-      g2.translate(W/2,H/2);
-      g2.rotate(-.35 + .42 * Math.min(1,p*1.8) + Math.pow(p,3)*1.3);
-      g2.scale(zoom,zoom);
-      g2.textAlign = "center";
-      g2.textBaseline = "middle";
-      g2.shadowColor = "#000";
-      g2.shadowBlur = 10;
-
-      for (const w of words) {
-        const d = Math.hypot(w.x,w.y*1.25);
-
-        if (p < .35 && d > .45 + p*2) continue;
-
-        g2.save();
-        g2.translate(w.x*W,w.y*W);
-        g2.rotate(w.r);
-        g2.font = `${W*.052*w.size}px Georgia,serif`;
-        g2.fillStyle = `rgba(${w.size>1?"172,205,190":"128,160,150"},${a*(w.size>1?.95:.65)})`;
-        g2.fillText(w.s,0,0);
-        g2.restore();
-      }
-
-      g2.restore();
-    }
-
-    // --------------------------------------------------
-    // SOFT GLOW
-    // --------------------------------------------------
-
-    const small = document.createElement("canvas");
-    const sg = small.getContext("2d");
-
-    function glow(a,W,H) {
-      small.width = Math.max(1,(W/7)|0);
-      small.height = Math.max(1,(H/7)|0);
-
-      sg.clearRect(0,0,small.width,small.height);
-      sg.drawImage(glc,0,0,small.width,small.height);
-
-      g2.save();
-      g2.globalCompositeOperation = "lighter";
-      g2.globalAlpha = a;
-      g2.drawImage(small,0,0,W,H);
-      g2.restore();
-    }
-
-    // --------------------------------------------------
-    // GLITCH ACCENTS
-    // --------------------------------------------------
-
-    function glitchBars(t,g,W,H) {
-      if (g < .02) return;
-
-      const k = glc.width / Math.max(1,W);
-      const tick = Math.floor(t*14);
-
-      const r = n => {
-        const x = Math.sin(n*127.1 + tick*311.7)*43758.5453;
-        return x-Math.floor(x);
-      };
-
-      g2.save();
-      g2.globalCompositeOperation = "lighter";
-
-      for (let i=0;i<70;i++) {
-        const y = r(i)*H;
-        const h = 2+r(i+100)*13;
-        const dx = (r(i+200)-.5)*W*.55*g;
-        const stretch = 1+r(i+300)*1.3*g;
-
-        g2.globalAlpha = (.25+.55*r(i+400))*g;
-
-        g2.drawImage(
-          glc,
-          0,y*k,glc.width,h*k,
-          W/2-(W*stretch)/2+dx,
-          y,W*stretch,h
-        );
-      }
-
-      g2.globalCompositeOperation = "source-over";
-      g2.imageSmoothingEnabled = false;
-
-      for (let i=0;i<34*g;i++) {
-        const x = r(i+1200)*W;
-        const y = r(i+1300)*H;
-        const bw = 18+r(i+1400)*70;
-        const bh = 8+r(i+1500)*30;
-
-        g2.globalAlpha = .75*g;
-
-        g2.drawImage(
-          glc,
-          x*k,y*k,bw*k/3,bh*k/3,
-          x+(r(i+1600)-.5)*50,y,bw,bh
-        );
-      }
-
-      for (let i=0;i<80*g;i++) {
-        g2.fillStyle = [
-          "#c94fae",
-          "#e8dbe8",
-          "#4fd99a",
-          "#07040a"
-        ][i%4];
-
-        g2.globalAlpha = (.1+r(i+500)*.4)*g;
-
-        g2.fillRect(
-          r(i+600)*W*1.1-W*.1,
-          r(i+700)*H,
-          r(i+800)*W*.18,
-          1+r(i+900)*5
-        );
-      }
-
-      g2.globalAlpha = .9*g;
-      g2.font = `${W*.03}px Georgia,serif`;
-
-      for (let i=0;i<34*g;i++) {
-        g2.fillStyle = i%3 ? "#e9d6e6" : "#8dffc4";
-
-        g2.fillText(
-          P[(i*11+Math.floor(t*3))%P.length],
-          r(i+1000)*W*.95,
-          i%3 ? r(i+1100)*H : H*(.72+r(i+1100)*.27)
-        );
-      }
-
-      g2.restore();
-    }
-
-    // --------------------------------------------------
-    // LIVE PHRASE PANEL
-    // --------------------------------------------------
-
-    const esc = s =>
-      s.replace(/&/g,"&amp;")
-       .replace(/</g,"&lt;")
-       .replace(/>/g,"&gt;");
-
-    function codePanel(t) {
-      const pos = Math.min(t/16,1)*P.length;
-      const last = Math.min(Math.floor(pos),P.length-1);
-      let out = "";
-
-      for (let i=Math.max(0,last-6);i<=last;i++) {
-        const s = i===last && t<16
-          ? P[i].slice(0,Math.ceil((pos%1)*P[i].length))
-          : P[i];
-
-        out += `<em>${i+1}</em>{ "phrase": <u>"${esc(s)}"</u> }\n`;
-      }
-
-      $("pre").innerHTML = out;
-    }
-
-    // --------------------------------------------------
-    // BACKGROUND MUSIC
-    // --------------------------------------------------
-
-    let audioCtx = null;
-    let musicOn = false;
-    let musicTimer = null;
-    let musicStep = 0;
-    let masterGain = null;
-
-    const melody = [
-      659.25,783.99,880.00,783.99,
-      698.46,587.33,523.25,587.33,
-      659.25,783.99,987.77,880.00,
-      783.99,698.46,659.25,587.33
-    ];
-
-    const chords = [
-      [261.63,329.63,392.00],
-      [220.00,261.63,329.63],
-      [174.61,220.00,261.63],
-      [196.00,246.94,293.66]
-    ];
-
-    function playTone(freq,when,duration,volume,type="sine") {
-      if (!audioCtx || !masterGain) return;
-
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-
-      osc.type = type;
-      osc.frequency.setValueAtTime(freq,when);
-
-      gain.gain.setValueAtTime(.0001,when);
-
-      gain.gain.exponentialRampToValueAtTime(
-        Math.max(.0002,volume),
-        when+.035
-      );
-
-      gain.gain.exponentialRampToValueAtTime(
-        .0001,
-        when+duration
-      );
-
-      osc.connect(gain);
-      gain.connect(masterGain);
-
-      osc.start(when);
-      osc.stop(when+duration+.05);
-    }
-
-    function playPad(freq,when,duration,volume) {
-      if (!audioCtx || !masterGain) return;
-
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      const filter = audioCtx.createBiquadFilter();
-
-      osc.type = "sine";
-      osc.frequency.setValueAtTime(freq,when);
-
-      filter.type = "lowpass";
-      filter.frequency.setValueAtTime(1100,when);
-      filter.Q.value = .45;
-
-      gain.gain.setValueAtTime(.0001,when);
-
-      gain.gain.exponentialRampToValueAtTime(
-        volume,
-        when+.45
-      );
-
-      gain.gain.setValueAtTime(
-        volume,
-        when+Math.max(.5,duration-.55)
-      );
-
-      gain.gain.exponentialRampToValueAtTime(
-        .0001,
-        when+duration
-      );
-
-      osc.connect(filter);
-      filter.connect(gain);
-      gain.connect(masterGain);
-
-      osc.start(when);
-      osc.stop(when+duration+.05);
-    }
-
-    function musicTick() {
-      if (!audioCtx || !musicOn || audioCtx.state!=="running") return;
-
-      const now = audioCtx.currentTime+.035;
-      const step = musicStep%16;
-      const chord = chords[Math.floor(musicStep/16)%chords.length];
-
-      if (step===0) {
-        chord.forEach((freq,i) => {
-          playPad(freq,now,3.7,i===0?.055:.038);
-          playPad(freq*2,now+.015,3.3,.012);
-        });
-
-        playTone(chord[0]/2,now,1,.075,"triangle");
-      }
-
-      const note = melody[step];
-
-      playTone(
-        note,
-        now,
-        .58,
-        step%4===0?.19:.145,
-        "triangle"
-      );
-
-      playTone(
-        note*2,
-        now+.012,
-        .32,
-        .035,
-        "sine"
-      );
-
-      if (step%2===1) {
-        const arp = chord[Math.floor(step/2)%chord.length]*2;
-        playTone(arp,now+.015,.36,.065,"sine");
-      }
-
-      musicStep++;
-    }
-
-    function updateMusicButton() {
-      const button = $("musicBtn");
-
-      button.textContent = musicOn
-        ? "♫ Music on · mute"
-        : "♫ Play music";
-
-      button.classList.toggle("playing",musicOn);
-      button.setAttribute("aria-pressed",musicOn?"true":"false");
-    }
-
-    async function startMusic() {
-      const button = $("musicBtn");
-
-      button.textContent = "♫ Starting...";
-
-      try {
-        const AudioContextClass =
-          window.AudioContext || window.webkitAudioContext;
-
-        if (!AudioContextClass) {
-          throw new Error("Audio is not supported by this browser.");
-        }
-
-        if (!audioCtx) {
-          audioCtx = new AudioContextClass();
-
-          masterGain = audioCtx.createGain();
-          masterGain.gain.value = .0001;
-          masterGain.connect(audioCtx.destination);
-        }
-
-        if (audioCtx.state!=="running") {
-          await audioCtx.resume();
-        }
-
-        if (audioCtx.state!=="running") {
-          throw new Error("Audio is blocked. Tap again.");
-        }
-
-        musicOn = true;
-        musicStep = 0;
-
-        masterGain.gain.cancelScheduledValues(audioCtx.currentTime);
-
-        masterGain.gain.setValueAtTime(
-          Math.max(.0001,masterGain.gain.value),
-          audioCtx.currentTime
-        );
-
-        masterGain.gain.setTargetAtTime(
-          .82,
-          audioCtx.currentTime,
-          .16
-        );
-
-        if (musicTimer) {
-          clearInterval(musicTimer);
-        }
-
-        musicTick();
-        musicTimer = setInterval(musicTick,420);
-
-        updateMusicButton();
-
-      } catch (error) {
-        musicOn = false;
-        button.textContent = "♫ Tap to retry";
-        button.classList.remove("playing");
-        console.error("Music error:",error);
-      }
-    }
-
-    function stopMusic() {
-      musicOn = false;
-
-      if (musicTimer) {
-        clearInterval(musicTimer);
-        musicTimer = null;
-      }
-
-      if (masterGain && audioCtx) {
-        masterGain.gain.cancelScheduledValues(audioCtx.currentTime);
-
-        masterGain.gain.setTargetAtTime(
-          .0001,
-          audioCtx.currentTime,
-          .08
-        );
-      }
-
-      updateMusicButton();
-    }
-
-    $("musicBtn").addEventListener("click",async event => {
-      event.preventDefault();
-      event.stopPropagation();
-
-      if (musicOn) {
-        stopMusic();
-      } else {
-        await startMusic();
-      }
+        (13.4-t)/.8
+      )
+    )
+  );
+
+  gl.uniform1f(uSoft,0);
+  gl.depthMask(true);
+
+  gl.drawArraysInstanced(
+    gl.TRIANGLE_STRIP,
+    0,
+    4,
+    count
+  );
+
+  gl.uniform1f(uSoft,1);
+  gl.depthMask(false);
+
+  gl.drawArraysInstanced(
+    gl.TRIANGLE_STRIP,
+    0,
+    4,
+    count
+  );
+
+  gl.depthMask(true);
+
+  g2.setTransform(dpr,0,0,dpr,0,0);
+  g2.clearRect(0,0,W,H);
+
+  glow(.08+.6*glitch,W,H);
+  closeUp(t,W,H);
+  glitchBars(t,glitch,W,H);
+
+  const q=Math.max(
+    0,
+    Math.min(
+      (t-22)/.8,
+      1,
+      (25.6-t)/.6
+    )
+  );
+
+  if(q>0){
+    g2.textAlign="center";
+    g2.fillStyle=`rgba(242,215,230,${q*.92})`;
+    g2.font=`italic ${W*.032}px Georgia,serif`;
+
+    g2.fillText(
+      "Love has no language,",
+      W/2,
+      H-56
+    );
+
+    g2.fillText(
+      "yet every language knows how to express it.",
+      W/2,
+      H-30
+    );
+
+    g2.textAlign="left";
+  }
+
+  $("n").textContent=count.toLocaleString("en-US");
+
+  $("clock").textContent=
+    "00:"+String(Math.floor(t)).padStart(2,"0");
+
+  $("line").style.width=`${(t/DURATION)*100}%`;
+
+  const milestones=[0,3.5,6,22];
+
+  [...document.querySelectorAll("#time span")]
+    .slice(0,4)
+    .forEach((el,index)=>{
+      el.className=t>=milestones[index]?"on":"";
     });
 
-    // --------------------------------------------------
-    // LOVE MESSAGE SEQUENCE
-    // --------------------------------------------------
+  codePanel(t);
 
-    const introductionMessages = [
-      {
-        text: "I loveee Youuu",
-        speed: .055,
-        hold: .48,
-        erase: .012
-      },
-      {
-        text: "I love you so much",
-        speed: .052,
-        hold: .50,
-        erase: .012
-      },
-      {
-        text: "I love you endlessly",
-        speed: .050,
-        hold: .52,
-        erase: .012
-      },
-      {
-        text: "and also am boreed rn only if someonee was heree 👀 😜",
-        speed: .036,
-        hold: 2.8,
-        erase: .012
-      },
-      {
-        text: "Anyways",
-        speed: .070,
-        hold: .70,
-        erase: .020
-      }
-    ];
+  // Show the message sequence.
+  const loveStart=2;
+  const finaleStart=25.75;
 
-    const continuingMessages = [
-      {
-        text: "I love you, Brician",
-        speed: .055,
-        hold: .65,
-        erase: .012
-      },
-      {
-        text: "I just wanted to say I love you",
-        speed: .050,
-        hold: .60,
-        erase: .012
-      },
-      {
-        text: "I hope your day is going okay",
-        speed: .050,
-        hold: .65,
-        erase: .012
-      },
-      {
-        text: "Sending you a little love",
-        speed: .050,
-        hold: .65,
-        erase: .012
-      },
-      {
-        text: "I love youuu",
-        speed: .055,
-        hold: .70,
-        erase: .012
-      }
-    ];
+  const loveActive=t>=loveStart&&t<finaleStart;
 
-    function messageDuration(message) {
-      const length = Array.from(message.text).length;
+  $("loveMessage").classList.toggle(
+    "show",
+    loveActive
+  );
 
-      return (
-        length * message.speed +
-        message.hold +
-        length * message.erase
-      );
-    }
+  if(loveActive){
+    const state=getMessageState(t-loveStart);
 
-    const introDuration = introductionMessages.reduce(
-      (total,message) => total+messageDuration(message),
-      0
-    );
+    $("loveText").textContent=state.text;
 
-    const continuingDuration = continuingMessages.reduce(
-      (total,message) => total+messageDuration(message),
-      0
-    );
+    $("loveCaret").style.display=
+      state.cursor?"inline-block":"none";
+  }else{
+    $("loveText").textContent="";
+    $("loveCaret").style.display="none";
+  }
 
-    function getMessageState(elapsed) {
-      let item = null;
-      let localTime = 0;
+  // Final scene.
+  const finaleOn=t>=finaleStart;
 
-      if (elapsed < introDuration) {
-        localTime = elapsed;
+  $("finale").classList.toggle(
+    "show",
+    finaleOn
+  );
 
-        for (const message of introductionMessages) {
-          const duration = messageDuration(message);
+  $("finale").setAttribute(
+    "aria-hidden",
+    finaleOn?"false":"true"
+  );
 
-          if (localTime < duration) {
-            item = message;
-            break;
-          }
+  requestAnimationFrame(frame);
+}
 
-          localTime -= duration;
-        }
-      } else {
-        localTime = (elapsed-introDuration)%continuingDuration;
+requestAnimationFrame(frame);
+</script>
 
-        for (const message of continuingMessages) {
-          const duration = messageDuration(message);
-
-          if (localTime < duration) {
-            item = message;
-            break;
-          }
-
-          localTime -= duration;
-        }
-      }
-
-      if (!item) {
-        item = continuingMessages[continuingMessages.length-1];
-        localTime = 0;
-      }
-
-      const chars = Array.from(item.text);
-      const typingDuration = chars.length*item.speed;
-      const holdingEnd = typingDuration+item.hold;
-
-      if (localTime<typingDuration) {
-        const count = Math.min(
-          chars.length,
-          Math.floor(localTime/item.speed)+1
-        );
-
-        return {
-          text:chars.slice(0,count).join(""),
-          cursor:true
-        };
-      }
-
-      if (localTime<holdingEnd) {
-        return {
-          text:item.text,
-          cursor:false
-        };
-      }
-
-      const eraseElapsed = localTime-holdingEnd;
-
-      const erased = Math.floor(
-        eraseElapsed/item.erase
-      );
-
-      const count = Math.max(
-        0,
-        chars.length-erased
-      );
-
-      return {
-        text:chars.slice(0,count).join(""),
-        cursor:true
-      };
-    }
-
-    // --------------------------------------------------
-    // ANIMATION LOOP
-    // --------------------------------------------------
-
-    let start = performance.now();
-    let paused = false;
-    let held = 0;
-
-    fx.onclick = () => {
-      paused = !paused;
-
-      if (!paused) {
-        start = performance.now()-held*1000;
-      }
-    };
-
-    function frame(now) {
-      const t = window.FIXED_T ?? (
-        paused
-          ? held
-          : ((Math.max(0,now-start)/1000)%DURATION)
-      );
-
-      held = t;
-
-      const dpr = Math.min(window.devicePixelRatio||1,2);
-      const W = Math.max(1,glc.clientWidth);
-      const H = Math.max(1,glc.clientHeight);
-
-      if (
-        glc.width!==Math.round(W*dpr) ||
-        glc.height!==Math.round(H*dpr)
-      ) {
-        for (const canvas of [glc,fx]) {
-          canvas.width = Math.round(W*dpr);
-          canvas.height = Math.round(H*dpr);
-        }
-      }
-
-      const [,open,dist,el,az,ty] = sampleKeyframes(t);
-
-      const glitch = t<5.8
-        ? Math.min(1,(5.8-t)/2.6)
-        : Math.max(0,(t-25.6)/.8);
-
-      const count = t<9.5
-        ? Math.floor(
-            TOTAL*(1-Math.pow(1-t/9.5,2.4))*.96+
-            TOTAL*.04
-          )
-        : TOTAL;
-
-      gl.viewport(0,0,glc.width,glc.height);
-
-      // Transparent WebGL clear: uses the same page background.
-      gl.clearColor(.027,.012,.035,0);
-
-      gl.clear(
-        gl.COLOR_BUFFER_BIT |
-        gl.DEPTH_BUFFER_BIT
-      );
-
-      gl.uniformMatrix4fv(
-        uVP,
-        false,
-        viewProj(dist,el,az,ty,W/H)
-      );
-
-      gl.uniform1f(uOpen,open);
-      gl.uniform1f(uGl,glitch);
-      gl.uniform1f(uT,t);
-
-      gl.uniform1f(
-        uDim,
-        1-.8*Math.max(
-          0,
-          Math.min(
-            (t-9.2)/.5,
-            1,
-            (13.4-t)/.8
-          )
-        )
-      );
-
-      gl.uniform1f(uSoft,0);
-      gl.depthMask(true);
-
-      gl.drawArraysInstanced(
-        gl.TRIANGLE_STRIP,
-        0,
-        4,
-        count
-      );
-
-      gl.uniform1f(uSoft,1);
-      gl.depthMask(false);
-
-      gl.drawArraysInstanced(
-        gl.TRIANGLE_STRIP,
-        0,
-        4,
-        count
-      );
-
-      gl.depthMask(true);
-
-      g2.setTransform(dpr,0,0,dpr,0,0);
-      g2.clearRect(0,0,W,H);
-
-      glow(.08+.6*glitch,W,H);
-      closeUp(t,W,H);
-      glitchBars(t,glitch,W,H);
-
-      const q = Math.max(
-        0,
-        Math.min(
-          (t-22)/.8,
-          1,
-          (25.6-t)/.6
-        )
-      );
-
-      if (q>0) {
-        g2.textAlign = "center";
-        g2.fillStyle = `rgba(242,215,230,${q*.92})`;
-        g2.font = `italic ${W*.032}px Georgia,serif`;
-
-        g2.fillText(
-          "Love has no language,",
-          W/2,
-          H-56
-        );
-
-        g2.fillText(
-          "yet every language knows how to express it.",
-          W/2,
-          H-30
-        );
-
-        g2.textAlign = "left";
-      }
-
-      $("n").textContent = count.toLocaleString("en-US");
-
-      $("clock").textContent =
-        "00:"+String(Math.floor(t)).padStart(2,"0");
-
-      $("line").style.width =
-        `${(t/DURATION)*100}%`;
-
-      const milestones = [0,3.5,6,22];
-
-      [...document.querySelectorAll("#time span")]
-        .slice(0,4)
-        .forEach((el,index) => {
-          el.className = t>=milestones[index] ? "on" : "";
-        });
-
-      codePanel(t);
-
-      // Love sequence begins at 2 seconds.
-      const loveStart = 2;
-      const finaleStart = 25.75;
-
-      const loveActive =
-        t>=loveStart && t<finaleStart;
-
-      $("loveMessage").classList.toggle(
-        "show",
-        loveActive
-      );
-
-      if (loveActive) {
-        const state = getMessageState(t-loveStart);
-
-        $("loveText").textContent = state.text;
-
-        $("loveCaret").style.display =
-          state.cursor ? "inline-block" : "none";
-      } else {
-        $("loveText").textContent = "";
-        $("loveCaret").style.display = "none";
-      }
-
-      // Finale
-      const finaleOn = t>=finaleStart;
-
-      $("finale").classList.toggle(
-        "show",
-        finaleOn
-      );
-
-      $("finale").setAttribute(
-        "aria-hidden",
-        finaleOn ? "false" : "true"
-      );
-
-      requestAnimationFrame(frame);
-    }
-
-    requestAnimationFrame(frame);
-  </script>
 </body>
 </html>
